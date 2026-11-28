@@ -1,10 +1,13 @@
 import { BrowserRouter } from 'react-router'
 import AppRoutes from './routes/AppRoutes'
+import ThemeProvider from './context/ThemeProvider'
 
 export default function App() {
   return (
-    <BrowserRouter>
-      <AppRoutes />
-    </BrowserRouter>
+    <ThemeProvider>
+      <BrowserRouter>
+        <AppRoutes />
+      </BrowserRouter>
+    </ThemeProvider>
   )
 }

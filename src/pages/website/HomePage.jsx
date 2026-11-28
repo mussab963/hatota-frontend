@@ -1,3 +1,9 @@
+import HeroSection from '../../components/organisms/website/home/HeroSection'
+
 export default function HomePage() {
-    return <h1>حتوتة</h1>
+    return (
+        <>
+            <HeroSection />
+        </>
+    )
 }
