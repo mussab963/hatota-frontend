@@ -1,12 +1,16 @@
 import { Bell, UserRound } from 'lucide-react'
 import { Link } from 'react-router'
 import Button from '../atoms/Button'
+import { useContext } from 'react'
+import { ThemeContext } from '../../context/ThemeContext'
 import ThemeToggle from './../atoms/ThemeToggle';
 
 const iconClass =
-    'flex size-9 shrink-0 items-center justify-center rounded-full bg-white/80 text-primary/70 transition-colors hover:bg-white hover:text-primary'
+    'flex size-9 shrink-0 items-center justify-center rounded-full bg-primary/10 text-primary transition-colors duration-300 hover:bg-primary/20 dark:bg-white/10 dark:text-white/80 dark:hover:text-secondary'
 
 export default function NavbarActions({ onNavigate }) {
+    const { theme } = useContext(ThemeContext)
+
     return (
         <div className="flex items-center gap-2">
             <ThemeToggle />
@@ -30,6 +34,7 @@ export default function NavbarActions({ onNavigate }) {
 
             <Button
                 to="/create-story"
+                variant={theme === 'dark' ? 'secondary' : 'primary'}
                 className="whitespace-nowrap"
                 onClick={onNavigate}
             >
