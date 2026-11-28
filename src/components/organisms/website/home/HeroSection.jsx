@@ -12,8 +12,7 @@ export default function HeroSection() {
 
     return (
         <section
-            className="flex min-h-svh flex-col bg-cover bg-center"
-            style={{ backgroundImage: `url(${heroImage})` }}
+            className="flex min-h-svh flex-col bg-cover bg-center pt-24" style={{ backgroundImage: `url(${heroImage})` }}
         >
             <Navbar />
 
