@@ -1,6 +1,5 @@
 import { useContext } from 'react'
 import { ThemeContext } from '../../../../context/ThemeContext'
-import Navbar from '../Navbar'
 import HeroContent from '../../../molecules/HeroContent'
 
 import heroDark from '../../../../assets/images/hero-dark.jpeg'
@@ -14,8 +13,6 @@ export default function HeroSection() {
         <section
             className="flex min-h-svh flex-col bg-cover bg-center pt-24" style={{ backgroundImage: `url(${heroImage})` }}
         >
-            <Navbar />
-
             <div className="mx-auto flex w-full max-w-7xl flex-1 items-center px-6 py-8">
                 <HeroContent />
             </div>
