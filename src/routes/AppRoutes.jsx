@@ -4,12 +4,16 @@ import WebsiteLayout from '../layouts/WebsiteLayout'
 import DashboardLayout from '../layouts/DashboardLayout'
 import HomePage from '../pages/website/HomePage'
 import DashboardHomePage from '../pages/dashboard/DashboardHomePage'
+import StoryCreationPage from './../pages/website/StoryCreationPage';
+import LibraryPage from './../pages/website/LibraryPage';
 
 export default function AppRoutes() {
     return (
         <Routes>
             <Route path="/" element={<WebsiteLayout />}>
                 <Route index element={<HomePage />} />
+                <Route path="create-story" element={<StoryCreationPage />} />
+                <Route path='library' element={<LibraryPage />} />
             </Route>
 
             <Route path="/dashboard" element={<DashboardLayout />}>
