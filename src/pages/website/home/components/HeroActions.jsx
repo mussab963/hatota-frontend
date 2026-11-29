@@ -1,6 +1,6 @@
 import { useContext } from 'react'
-import { ThemeContext } from '../../context/ThemeContext'
-import Button from '../atoms/Button'
+import { ThemeContext } from '../../../../context/ThemeContext'
+import Button from '../../../../components/atoms/Button'
 
 export default function HeroActions() {
   const { theme } = useContext(ThemeContext)

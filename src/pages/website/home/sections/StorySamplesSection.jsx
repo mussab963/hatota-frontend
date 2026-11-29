@@ -1,4 +1,4 @@
-import StoryCard from '../../../molecules/StoryCard'
+import StoryCard from '../components/StoryCard'
 
 import forestImage from '../../../../assets/images/forest-story.webp'
 import spaceImage from '../../../../assets/images/space-story.webp'

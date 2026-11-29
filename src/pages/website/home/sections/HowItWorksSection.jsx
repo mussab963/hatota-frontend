@@ -1,5 +1,5 @@
 import { ClipboardCheck, ImagePlus, Clapperboard } from 'lucide-react'
-import StepCard from '../../../molecules/StepCard'
+import StepCard from '../components/StepCard'
 
 const steps = [
     {

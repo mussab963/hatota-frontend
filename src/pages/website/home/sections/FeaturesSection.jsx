@@ -1,5 +1,5 @@
 import { Mic, Palette, Gift, Library, Lock, Zap } from 'lucide-react'
-import FeatureCard from '../../../molecules/FeatureCard'
+import FeatureCard from '../components/FeatureCard'
 
 const features = [
     {

@@ -1,6 +1,6 @@
 import { useContext } from 'react'
 import { ThemeContext } from '../../../../context/ThemeContext'
-import HeroContent from '../../../molecules/HeroContent'
+import HeroContent from '../components/HeroContent'
 
 import heroDark from '../../../../assets/images/hero-dark.jpeg'
 import heroLight from '../../../../assets/images/hero-light.jpeg'

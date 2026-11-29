@@ -1,4 +1,4 @@
-import PricingCard from '../../../molecules/PricingCard'
+import PricingCard from '../components/PricingCard'
 
 const plans = [
     {

@@ -1,4 +1,4 @@
-import TestimonialCard from '../../../molecules/TestimonialCard'
+import TestimonialCard from '../components/TestimonialCard'
 
 import firstImage from '../../../../assets/images/testimonial-1.webp'
 import secondImage from '../../../../assets/images/testimonial-2.webp'

@@ -1,5 +1,5 @@
 import { useState } from 'react'
-import FAQItem from '../../../molecules/FAQItem'
+import FAQItem from '../components/FAQItem'
 
 const faqs = [
     {

@@ -1,4 +1,4 @@
-import AudienceCard from '../../../molecules/AudienceCard'
+import AudienceCard from '../components/AudienceCard'
 import parentsImage from '../../../../assets/images/parents.webp'
 import grandparentsImage from '../../../../assets/images/grandparents.webp'
 import expatsImage from '../../../../assets/images/expats.webp'
