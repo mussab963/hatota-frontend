@@ -1,8 +1,8 @@
 import { Shield, Users, HandHeart, Moon } from 'lucide-react'
 
-import FormSection from '../../../molecules/FormSection'
-import StoryThemeOption from '../../../molecules/StoryThemeOption'
-import StoryValueOption from '../../../molecules/StoryValueOption'
+import FormSection from '../../../../components/molecules/FormSection'
+import StoryThemeOption from '../components/StoryThemeOption'
+import StoryValueOption from '../components/StoryValueOption'
 
 import forestImage from '../../../../assets/images/theme-forest.webp'
 import spaceImage from '../../../../assets/images/theme-space.webp'

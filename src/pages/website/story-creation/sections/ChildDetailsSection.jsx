@@ -1,5 +1,5 @@
-import FormSection from '../../../molecules/FormSection'
-import FormField from '../../../molecules/FormField'
+import FormSection from '../../../../components/molecules/FormSection'
+import FormField from '../../../../components/molecules/FormField'
 
 const genderOptions = [
     { value: 'boy', label: 'ولد (بطل شجاع)' },

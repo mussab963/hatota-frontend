@@ -1,7 +1,7 @@
-import FormSection from '../../../molecules/FormSection'
-import NarratorOption from '../../../molecules/NarratorOption'
-import RadioOption from '../../../molecules/RadioOption'
-import Select from '../../../atoms/Select'
+import FormSection from '../../../../components/molecules/FormSection'
+import NarratorOption from '../components/NarratorOption'
+import RadioOption from '../../../../components/molecules/RadioOption'
+import Select from '../../../../components/atoms/Select'
 
 const narrators = [
     {

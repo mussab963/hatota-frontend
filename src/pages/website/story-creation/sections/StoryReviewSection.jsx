@@ -1,7 +1,7 @@
-import FormSection from '../../../molecules/FormSection'
-import StorySummary from '../../../molecules/StorySummary'
-import PlanOption from '../../../molecules/PlanOption'
-import Button from '../../../atoms/Button'
+import FormSection from '../../../../components/molecules/FormSection'
+import StorySummary from '../components/StorySummary'
+import PlanOption from '../components/PlanOption'
+import Button from '../../../../components/atoms/Button'
 
 const plans = [
     {

@@ -1,7 +1,7 @@
-import FormSection from '../../../molecules/FormSection'
-import ArtStyleOption from '../../../molecules/ArtStyleOption'
-import ColorOption from '../../../molecules/ColorOption'
-import Select from '../../../atoms/Select'
+import FormSection from '../../../../components/molecules/FormSection'
+import ArtStyleOption from '../components/ArtStyleOption'
+import ColorOption from '../components/ColorOption'
+import Select from '../../../../components/atoms/Select'
 
 import realisticImage from '../../../../assets/images/art-realistic.webp'
 import cartoonImage from '../../../../assets/images/art-cartoon.webp'

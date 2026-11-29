@@ -1,10 +1,10 @@
 import { useState } from 'react'
 
-import ChildDetailsSection from '../../components/organisms/website/story-creation/ChildDetailsSection'
-import StoryThemeSection from '../../components/organisms/website/story-creation/StoryThemeSection'
-import StoryAudioSection from '../../components/organisms/website/story-creation/StoryAudioSection'
-import StoryCoverSection from '../../components/organisms/website/story-creation/StoryCoverSection'
-import StoryReviewSection from '../../components/organisms/website/story-creation/StoryReviewSection'
+import ChildDetailsSection from './sections/ChildDetailsSection'
+import StoryThemeSection from './sections/StoryThemeSection'
+import StoryAudioSection from './sections/StoryAudioSection'
+import StoryCoverSection from './sections/StoryCoverSection'
+import StoryReviewSection from './sections/StoryReviewSection'
 
 const themeLabels = {
     forest: 'مغامرة الغابة السحرية',
