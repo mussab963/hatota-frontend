@@ -1,9 +1,9 @@
 import { Bell, UserRound } from 'lucide-react'
 import { Link } from 'react-router'
-import Button from '../atoms/Button'
 import { useContext } from 'react'
+import Button from '../../components/atoms/Button'
+import ThemeToggle from '../../components/atoms/ThemeToggle'
 import { ThemeContext } from '../../context/ThemeContext'
-import ThemeToggle from './../atoms/ThemeToggle';
 
 const iconClass =
     'flex size-9 shrink-0 items-center justify-center rounded-full bg-primary/10 text-primary transition-colors duration-300 hover:bg-primary/20 dark:bg-white/10 dark:text-white/80 dark:hover:text-secondary'

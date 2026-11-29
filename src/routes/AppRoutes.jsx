@@ -1,6 +1,5 @@
 import { Routes, Route } from 'react-router'
-
-import WebsiteLayout from '../layouts/WebsiteLayout'
+import WebsiteLayout from '../layouts/website/WebsiteLayout'
 import DashboardLayout from '../layouts/DashboardLayout'
 import HomePage from '../pages/website/HomePage'
 import DashboardHomePage from '../pages/dashboard/DashboardHomePage'

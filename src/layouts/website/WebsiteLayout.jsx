@@ -1,5 +1,5 @@
 import { Outlet, useLocation } from 'react-router'
-import Navbar from '../components/organisms/website/Navbar'
+import Navbar from './Navbar'
 
 export default function WebsiteLayout() {
     const { pathname } = useLocation()

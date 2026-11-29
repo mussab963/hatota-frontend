@@ -2,9 +2,9 @@ import { useState } from 'react'
 import { Link } from 'react-router'
 import { Menu, X } from 'lucide-react'
 
-import NavLinks from '../../molecules/NavLinks'
-import NavbarActions from '../../molecules/NavbarActions'
-import logo from '../../../assets/images/logo.svg'
+import NavLinks from './NavLinks'
+import NavbarActions from './NavbarActions'
+import logo from '../../assets/images/logo.svg'
 
 export default function Navbar() {
     const [isOpen, setIsOpen] = useState(false)
