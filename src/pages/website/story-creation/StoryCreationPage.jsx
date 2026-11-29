@@ -1,6 +1,7 @@
 import StoryCreationHeader from './sections/StoryCreationHeader'
 import ChildDetailsSection from './sections/ChildDetailsSection'
 import StoryThemeSection from './sections/StoryThemeSection'
+import StoryAudioSection from './sections/StoryAudioSection'
 
 export default function StoryCreationPage() {
     return (
@@ -8,6 +9,7 @@ export default function StoryCreationPage() {
             <StoryCreationHeader />
             <ChildDetailsSection />
             <StoryThemeSection />
+            <StoryAudioSection />
         </>
     )
 }
