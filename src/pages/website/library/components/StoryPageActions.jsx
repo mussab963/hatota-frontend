@@ -1,6 +1,6 @@
 import { Link } from 'react-router'
 import { ChevronLeft, Share2, Download } from 'lucide-react'
-import Button from '../atoms/Button'
+import Button from '../../../../components/atoms/Button'
 
 export default function StoryPageActions({
     onShare,

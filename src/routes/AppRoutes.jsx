@@ -4,8 +4,7 @@ import DashboardLayout from '../layouts/DashboardLayout'
 import HomePage from '../pages/website/home/HomePage'
 import DashboardHomePage from '../pages/dashboard/DashboardHomePage'
 import StoryCreationPage from '../pages/website/story-creation/StoryCreationPage'
-import LibraryPage from './../pages/website/LibraryPage';
-
+import LibraryPage from '../pages/website/library/LibraryPage'
 export default function AppRoutes() {
     return (
         <Routes>

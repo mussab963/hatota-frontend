@@ -1,8 +1,8 @@
-import StoryPageActions from '../../components/molecules/StoryPageActions'
-import StoryPlayerSection from '../../components/organisms/website/library/StoryPlayerSection'
-import storyCover from '../../assets/images/story-detail-cover.webp'
-import StoryChaptersSection from '../../components/organisms/website/library/StoryChaptersSection'
-import CreateStoryCTA from '../../components/organisms/website/library/CreateStoryCTA'
+import StoryPageActions from './components/StoryPageActions'
+import storyCover from '../../../assets/images/story-detail-cover.webp'
+import StoryPlayerSection from './sections/StoryPlayerSection'
+import StoryChaptersSection from './sections/StoryChaptersSection'
+import CreateStoryCTA from './sections/CreateStoryCTA'
 
 const chapters = [
     {

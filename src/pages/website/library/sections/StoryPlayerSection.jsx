@@ -1,9 +1,9 @@
-import StoryCoverCard from '../../../molecules/StoryCoverCard'
-import StoryQRCard from '../../../molecules/StoryQRCard'
-import StoryInfo from '../../../molecules/StoryInfo'
-import AudioProgress from '../../../molecules/AudioProgress'
-import AudioControls from '../../../molecules/AudioControls'
-import AudioSettings from '../../../molecules/AudioSettings'
+import StoryCoverCard from '../components/StoryCoverCard'
+import StoryQRCard from '../components/StoryQRCard'
+import StoryInfo from '../components/StoryInfo'
+import AudioProgress from '../components/AudioProgress'
+import AudioControls from '../components/AudioControls'
+import AudioSettings from '../components/AudioSettings'
 
 export default function StoryPlayerSection({
     story,

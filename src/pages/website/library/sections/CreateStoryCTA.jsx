@@ -1,4 +1,4 @@
-import Button from '../../../atoms/Button'
+import Button from '../../../../components/atoms/Button'
 import ctaImage from '../../../../assets/images/library-cta.webp'
 
 export default function CreateStoryCTA() {

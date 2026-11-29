@@ -1,6 +1,6 @@
 import { BookOpen } from 'lucide-react'
-import ChapterCard from '../../../molecules/ChapterCard'
-import PrivacyBanner from '../../../molecules/PrivacyBanner'
+import ChapterCard from '../components/ChapterCard'
+import PrivacyBanner from '../../../../components/molecules/PrivacyBanner'
 
 export default function StoryChaptersSection({
     chapters = [],
