@@ -1,5 +1,6 @@
 import { Outlet, useLocation } from 'react-router'
 import Navbar from './Navbar'
+import Footer from './Footer'
 
 export default function WebsiteLayout() {
     const { pathname } = useLocation()
@@ -14,6 +15,7 @@ export default function WebsiteLayout() {
             </main>
 
             {/* Footer */}
+            <Footer />
         </div>
     )
 }
