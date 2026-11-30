@@ -1,25 +1,28 @@
+import { useState } from 'react'
+
 import FormSection from '../../../../components/molecules/FormSection'
-import NarratorOption from '../components/NarratorOption'
-import RadioOption from '../../../../components/molecules/RadioOption'
 import Select from '../../../../components/atoms/Select'
+
+import NarratorCard from '../components/NarratorCard'
+import DurationOption from '../components/DurationOption'
 
 const narrators = [
     {
         value: 'noura',
         initial: 'ن',
-        name: 'ماما نورة (صوت دافئ وحنون)',
+        title: 'ماما نورة (صوت دافئ وحنون)',
         description: 'عربية فصحى ناعمة وهادئة تجعل الطفل يشعر بالسكينة والأمان',
     },
     {
         value: 'ahmad',
         initial: 'أ',
-        name: 'عمو أحمد (صوت حماسي ومشوق)',
+        title: 'عمو أحمد (صوت حماسي ومشوق)',
         description: 'تلوين صوتي رائع وحركات تمثيلية تجسد الحيوانات والشخصيات',
     },
     {
         value: 'hakim',
         initial: 'ع',
-        name: 'الجد حكيم (صوت خيالي دافئ وأسطوري)',
+        title: 'الجد حكيم (صوت خيالي دافئ وأسطوري)',
         description: 'نبرة حكواتي أصيلة تنقل دفء الأجداد وذكريات الحكايات القديمة',
     },
 ]
@@ -38,69 +41,92 @@ const durations = [
 ]
 
 export default function StoryAudioSection() {
+    const [selectedNarrator, setSelectedNarrator] = useState('')
+    const [selectedMusic, setSelectedMusic] = useState('calm')
+    const [selectedDuration, setSelectedDuration] = useState('')
+
     return (
-        <FormSection
-            number={3}
-            title="الصوت والراوي والموسيقى"
-            description="اختيار صوت الراوي، عينات الاستماع، الموسيقى الهادئة أو الحماسية، ومدة الحكاية"
-        >
-            <div className="space-y-6">
+        <div className="mx-auto w-full max-w-7xl px-6 pb-6">
 
-                {/* Narrator selection */}
-                <fieldset>
-                    <legend className="mb-4 font-body text-sm text-primary dark:text-white">
-                        اختر نبرة الراوي المعتمدة (مع عينات استماع)
-                    </legend>
+            <FormSection
+                number={3}
+                total={5}
+                title="الصوت والراوي والموسيقى"
+                description="اختيار صوت الراوي، عينات الاستماع، الموسيقى الهادئة أو الحماسية، ومدة الحكاية"
+            >
+                <div className="space-y-6">
 
-                    <div className="space-y-3">
-                        {narrators.map(narrator => (
-                            <NarratorOption
-                                key={narrator.value}
-                                {...narrator}
-                            />
-                        ))}
-                    </div>
-                </fieldset>
+                    {/* Narrator selection */}
+                    <fieldset className="min-w-0">
 
-                <div className="grid gap-5 md:grid-cols-2">
-
-                    {/* Background music */}
-                    <div className="space-y-3">
-                        <label
-                            htmlFor="backgroundMusic"
-                            className="block font-body text-sm text-primary dark:text-white"
-                        >
-                            نوع الموسيقى التصويرية المرافقة
-                        </label>
-
-                        <Select
-                            id="backgroundMusic"
-                            name="backgroundMusic"
-                            options={musicOptions}
-                            defaultValue="calm"
-                        />
-                    </div>
-
-                    {/* Story duration */}
-                    <fieldset>
                         <legend className="mb-3 font-body text-sm text-primary dark:text-white">
-                            مدة القصة الصوتية
+                            اختر نبرة الراوي المعتمدة (مع عينات استماع)
                         </legend>
 
-                        <div className="grid grid-cols-3 gap-2">
-                            {durations.map(duration => (
-                                <RadioOption
-                                    key={duration.value}
-                                    name="storyDuration"
-                                    {...duration}
-                                    required
+                        <div className="space-y-3">
+
+                            {narrators.map(narrator => (
+                                <NarratorCard
+                                    key={narrator.value}
+                                    {...narrator}
+                                    checked={selectedNarrator === narrator.value}
+                                    onChange={event => setSelectedNarrator(event.target.value)}
                                 />
                             ))}
+
                         </div>
+
                     </fieldset>
 
+                    <div className="grid grid-cols-1 gap-5 md:grid-cols-2">
+
+                        {/* Background music */}
+                        <div className="min-w-0 space-y-3">
+
+                            <label
+                                htmlFor="backgroundMusic"
+                                className="block font-body text-sm text-primary dark:text-white"
+                            >
+                                نوع الموسيقى التصويرية المرافقة
+                            </label>
+
+                            <Select
+                                id="backgroundMusic"
+                                name="backgroundMusic"
+                                options={musicOptions}
+                                value={selectedMusic}
+                                onChange={event => setSelectedMusic(event.target.value)}
+                            />
+
+                        </div>
+
+                        {/* Story duration */}
+                        <fieldset className="min-w-0">
+
+                            <legend className="mb-3 font-body text-sm text-primary dark:text-white">
+                                مدة القصة الصوتية
+                            </legend>
+
+                            <div className="grid grid-cols-3 gap-2">
+
+                                {durations.map(duration => (
+                                    <DurationOption
+                                        key={duration.value}
+                                        {...duration}
+                                        checked={selectedDuration === duration.value}
+                                        onChange={event => setSelectedDuration(event.target.value)}
+                                    />
+                                ))}
+
+                            </div>
+
+                        </fieldset>
+
+                    </div>
+
                 </div>
-            </div>
-        </FormSection>
+            </FormSection>
+
+        </div>
     )
 }

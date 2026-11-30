@@ -27,9 +27,10 @@ const paymentMethods = [
 
 export default function StoryReviewSection({ summary = {} }) {
     return (
-        <div className="rounded-2xl ring-1 ring-orange shadow-sm">
+        <div className="mx-auto w-full max-w-7xl px-6 pb-6">
             <FormSection
                 number={5}
+                total={5}
                 title="المراجعة والدفع والملخص النهائي"
                 description="ملخص القصة المجهزة، تفاصيل الباقة، خيارات الدفع، وبطاقة الإهداء الفاخرة"
             >
