@@ -3,6 +3,7 @@ import storyCover from '../../../assets/images/story-detail-cover.webp'
 import StoryPlayerSection from './sections/StoryPlayerSection'
 import StoryChaptersSection from './sections/StoryChaptersSection'
 import CreateStoryCTA from './sections/CreateStoryCTA'
+import MagicStars from './../../../components/atoms/MagicStars';
 
 const chapters = [
     {
@@ -47,21 +48,38 @@ const story = {
     chapter: 'المشهد الثاني: لقاء أصدقاء النور',
     isFavorite: false,
 }
+const libraryStars = [
+    { top: '5%', left: '6px', size: 16, delay: 0 },
+    { top: '14%', left: 'calc(100% - 22px)', size: 14, delay: 1.5 },
+    { top: '32%', left: '8px', size: 12, delay: 2.5 },
+    { top: '48%', left: 'calc(100% - 22px)', size: 16, delay: 0.8 },
+    { top: '68%', left: '6px', size: 14, delay: 3 },
+    { top: '87%', left: 'calc(100% - 20px)', size: 12, delay: 2 },
+]
 
 export default function LibraryPage() {
     return (
-        <div className="mx-auto w-full max-w-7xl space-y-10 px-4 py-6 sm:px-6 lg:py-8">
+        <div className="relative isolate w-full">
 
-            <StoryPageActions />
-
-            <StoryPlayerSection story={story} />
-
-            <StoryChaptersSection
-                chapters={chapters}
-                activeChapterId={2}
+            <MagicStars
+                stars={libraryStars}
+                className="mx-auto hidden max-w-[85rem] sm:block"
             />
 
-            <CreateStoryCTA />
+            <div className="relative z-10 mx-auto w-full max-w-7xl space-y-10 px-4 py-6 sm:px-6 lg:py-8">
+
+                <StoryPageActions />
+
+                <StoryPlayerSection story={story} />
+
+                <StoryChaptersSection
+                    chapters={chapters}
+                    activeChapterId={2}
+                />
+
+                <CreateStoryCTA />
+
+            </div>
 
         </div>
     )
