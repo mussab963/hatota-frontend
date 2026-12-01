@@ -1,4 +1,3 @@
-import { useState } from 'react'
 
 import FormSection from '../../../../components/molecules/FormSection'
 import Select from '../../../../components/atoms/Select'
@@ -6,45 +5,16 @@ import Select from '../../../../components/atoms/Select'
 import NarratorCard from '../components/NarratorCard'
 import DurationOption from '../components/DurationOption'
 
-const narrators = [
-    {
-        value: 'noura',
-        initial: 'ن',
-        title: 'ماما نورة (صوت دافئ وحنون)',
-        description: 'عربية فصحى ناعمة وهادئة تجعل الطفل يشعر بالسكينة والأمان',
-    },
-    {
-        value: 'ahmad',
-        initial: 'أ',
-        title: 'عمو أحمد (صوت حماسي ومشوق)',
-        description: 'تلوين صوتي رائع وحركات تمثيلية تجسد الحيوانات والشخصيات',
-    },
-    {
-        value: 'hakim',
-        initial: 'ع',
-        title: 'الجد حكيم (صوت خيالي دافئ وأسطوري)',
-        description: 'نبرة حكواتي أصيلة تنقل دفء الأجداد وذكريات الحكايات القديمة',
-    },
-]
+import { narrators, musicOptions, durations } from '../data/storyAudioOptions'
 
-const musicOptions = [
-    { value: 'calm', label: 'تهويدة نوم هادئة (بيانو وقيثارة ناعمة)' },
-    { value: 'adventure', label: 'موسيقى مغامرات حماسية' },
-    { value: 'fantasy', label: 'موسيقى خيالية وسحرية' },
-    { value: 'none', label: 'بدون موسيقى' },
-]
-
-const durations = [
-    { value: '5', label: '5 دقائق' },
-    { value: '10', label: '10 دقائق' },
-    { value: '15', label: '15 دقيقة' },
-]
-
-export default function StoryAudioSection() {
-    const [selectedNarrator, setSelectedNarrator] = useState('')
-    const [selectedMusic, setSelectedMusic] = useState('calm')
-    const [selectedDuration, setSelectedDuration] = useState('')
-
+export default function StoryAudioSection({
+    selectedNarrator,
+    setSelectedNarrator,
+    selectedMusic,
+    setSelectedMusic,
+    selectedDuration,
+    setSelectedDuration,
+}) {
     return (
         <div className="mx-auto w-full max-w-7xl px-6 pb-6">
 

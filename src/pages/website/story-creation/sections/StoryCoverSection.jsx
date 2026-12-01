@@ -1,4 +1,3 @@
-import { useState } from 'react'
 
 import FormSection from '../../../../components/molecules/FormSection'
 import Select from '../../../../components/atoms/Select'
@@ -6,65 +5,23 @@ import Select from '../../../../components/atoms/Select'
 import ArtStyleCard from '../components/ArtStyleCard'
 import CoverColorOption from '../components/CoverColorOption'
 
-import realisticImage from '../../../../assets/images/art-realistic.webp'
-import cartoonImage from '../../../../assets/images/art-cartoon.webp'
-import watercolorImage from '../../../../assets/images/art-watercolor.webp'
-import threeDImage from '../../../../assets/images/art-3d.webp'
+import {
+    artStyles,
+    colors,
+    hairOptions,
+    accessoryOptions,
+} from '../data/storyCoverOptions'
 
-const artStyles = [
-    {
-        value: 'realistic',
-        image: realisticImage,
-        title: 'واقعي خيالي فاخر',
-        description: 'تفاصيل حية تأسر العين مستوحاة من الحياة'
-    },
-    {
-        value: 'cartoon',
-        image: cartoonImage,
-        title: 'كرتوني لطيف ومرح',
-        description: 'ألوان مشرقة وأشكال مرحة بسيطة'
-    },
-    {
-        value: 'watercolor',
-        image: watercolorImage,
-        title: 'ألوان مائية حالمة',
-        description: 'كلاسيكي دافئ ولمسات ريشة هادئة للنوم'
-    },
-    {
-        value: '3d',
-        image: threeDImage,
-        title: 'سحري ثلاثي الأبعاد (Pixar)',
-        description: 'إضاءة حية وأبعاد عميقة محببة للأطفال'
+export default function StoryCoverSection({
+    coverDetails,
+    setCoverDetails,
+}) {
+    function updateCover(field, value) {
+        setCoverDetails(prev => ({
+            ...prev,
+            [field]: value,
+        }))
     }
-]
-
-const colors = [
-    { color: '#273D88', label: 'أزرق' },
-    { color: '#F59E0B', label: 'برتقالي' },
-    { color: '#EC20D8', label: 'وردي' },
-    { color: '#22C55E', label: 'أخضر' }
-]
-
-const hairOptions = [
-    { value: 'brown-short', label: 'بني غامق ناعم / قصير' },
-    { value: 'black-short', label: 'أسود قصير' },
-    { value: 'blonde-long', label: 'أشقر طويل' },
-    { value: 'curly', label: 'شعر مجعد' }
-]
-
-const accessoryOptions = [
-    { value: 'headphones', label: 'سماعات رأس ملونة سحرية' },
-    { value: 'glasses', label: 'نظارات مميزة' },
-    { value: 'crown', label: 'تاج سحري' },
-    { value: 'cape', label: 'عباءة البطل' },
-    { value: 'none', label: 'بدون إضافات' }
-]
-
-export default function StoryCoverSection() {
-    const [selectedArtStyle, setSelectedArtStyle] = useState('')
-    const [selectedColor, setSelectedColor] = useState(colors[0].color)
-    const [selectedHair, setSelectedHair] = useState(hairOptions[0].value)
-    const [selectedAccessory, setSelectedAccessory] = useState(accessoryOptions[0].value)
 
     return (
         <div className="mx-auto w-full max-w-7xl px-6 pb-6">
@@ -90,8 +47,8 @@ export default function StoryCoverSection() {
                                 <ArtStyleCard
                                     key={style.value}
                                     {...style}
-                                    checked={selectedArtStyle === style.value}
-                                    onChange={event => setSelectedArtStyle(event.target.value)}
+                                    checked={coverDetails.artStyle === style.value}
+                                    onChange={event => updateCover('artStyle', event.target.value)}
                                 />
                             ))}
 
@@ -126,8 +83,8 @@ export default function StoryCoverSection() {
                                     <CoverColorOption
                                         key={option.color}
                                         {...option}
-                                        checked={selectedColor === option.color}
-                                        onChange={event => setSelectedColor(event.target.value)}
+                                        checked={coverDetails.color === option.color}
+                                        onChange={event => updateCover('color', event.target.value)}
                                     />
                                 ))}
 
@@ -153,8 +110,8 @@ export default function StoryCoverSection() {
                                 id="hairStyle"
                                 name="hairStyle"
                                 options={hairOptions}
-                                value={selectedHair}
-                                onChange={event => setSelectedHair(event.target.value)}
+                                value={coverDetails.hair}
+                                onChange={event => updateCover('hair', event.target.value)}
                             />
 
                         </div>
@@ -172,8 +129,8 @@ export default function StoryCoverSection() {
                                 id="coverAccessory"
                                 name="coverAccessory"
                                 options={accessoryOptions}
-                                value={selectedAccessory}
-                                onChange={event => setSelectedAccessory(event.target.value)}
+                                value={coverDetails.accessory}
+                                onChange={event => updateCover('accessory', event.target.value)}
                             />
 
                         </div>

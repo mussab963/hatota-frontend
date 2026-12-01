@@ -1,4 +1,3 @@
-import { useState } from "react";
 import FormSection from "../../../../components/molecules/FormSection";
 import FormField from "../../../../components/molecules/FormField";
 const genderOptions = [
@@ -13,18 +12,10 @@ const interestOptions = [
   "حب مساعدة الآخرين والحيوانات",
 ];
 
-const initialChildDetails = {
-  childName: "",
-  childAge: "",
-  gender: "",
-  friendName: "",
-  favoriteAnimal: "",
-  city: "",
-  interests: [],
-};
-
-export default function ChildDetailsSection() {
-  const [childDetails, setChildDetails] = useState(initialChildDetails);
+export default function ChildDetailsSection({
+  childDetails,
+  setChildDetails,
+}) {
 
   const handleChange = (event) => {
     const { name, value } = event.target;
@@ -165,16 +156,15 @@ export default function ChildDetailsSection() {
                                             border px-4 py-2
                                             font-body text-xs
                                             transition-colors duration-300
-                                            ${
-                                              isSelected
-                                                ? `
+                                            ${isSelected
+                        ? `
                                                         border-primary
                                                         bg-primary text-white
                                                         dark:border-secondary
                                                         dark:bg-secondary
                                                         dark:text-primary
                                                     `
-                                                : `
+                        : `
                                                         border-transparent
                                                         bg-primary/10
                                                         text-primary/80
@@ -183,7 +173,7 @@ export default function ChildDetailsSection() {
                                                         dark:text-white/80
                                                         dark:hover:border-secondary
                                                     `
-                                            }
+                      }
                                         `}
                   >
                     {interest}
