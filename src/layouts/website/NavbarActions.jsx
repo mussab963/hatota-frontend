@@ -1,6 +1,8 @@
-import { Bell, UserRound } from 'lucide-react'
+
+import { Bell, UserRound, LogIn } from 'lucide-react'
 import { Link } from 'react-router'
 import { useContext } from 'react'
+
 import Button from '../../components/atoms/Button'
 import ThemeToggle from '../../components/atoms/ThemeToggle'
 import { ThemeContext } from '../../context/ThemeContext'
@@ -12,8 +14,10 @@ export default function NavbarActions({ onNavigate }) {
     const { theme } = useContext(ThemeContext)
 
     return (
-        <div className="flex items-center gap-2">
+        <div className="flex flex-wrap items-center gap-2">
+
             <ThemeToggle />
+
             <button
                 type="button"
                 className={iconClass}
@@ -32,6 +36,16 @@ export default function NavbarActions({ onNavigate }) {
                 <UserRound size={18} />
             </Link>
 
+            <Link
+                to="/login"
+                className={iconClass}
+                aria-label="تسجيل الدخول"
+                title="تسجيل الدخول"
+                onClick={onNavigate}
+            >
+                <LogIn size={18} />
+            </Link>
+
             <Button
                 to="/create-story"
                 variant={theme === 'dark' ? 'secondary' : 'primary'}
@@ -40,6 +54,7 @@ export default function NavbarActions({ onNavigate }) {
             >
                 اصنع قصة الآن
             </Button>
+
         </div>
     )
 }
