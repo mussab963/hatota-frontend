@@ -1,9 +1,8 @@
-
 import { Routes, Route } from 'react-router'
 
 import WebsiteLayout from '../layouts/website/WebsiteLayout'
 import DashboardLayout from '../layouts/DashboardLayout'
-
+import SchoolsPage from '../pages/website/schools/SchoolsPage'
 import HomePage from '../pages/website/home/HomePage'
 import StoryCreationPage from '../pages/website/story-creation/StoryCreationPage'
 import LibraryPage from '../pages/website/library/LibraryPage'
@@ -19,6 +18,7 @@ export default function AppRoutes() {
                 <Route path="create-story" element={<StoryCreationPage />} />
                 <Route path="library" element={<LibraryPage />} />
                 <Route path="profile" element={<ProfilePage />} />
+                <Route path="schools" element={<SchoolsPage />} />
             </Route>
 
             <Route path="/dashboard" element={<DashboardLayout />}>
