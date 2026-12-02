@@ -1,7 +1,6 @@
 
 import { Link } from 'react-router'
-import logo from '../../../assets/images/auth/hatota-logo-transparent.svg'
-
+import logo from '../../../assets/images/logo.svg'
 export default function AuthHeader() {
     return (
         <header className="flex items-center justify-center gap-3 text-white">
