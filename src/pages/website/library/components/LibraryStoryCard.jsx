@@ -1,0 +1,120 @@
+import { Mic, BookOpen } from "lucide-react";
+
+import LibraryStoryCover from "./LibraryStoryCover";
+import LibraryStoryActions from "./LibraryStoryActions";
+
+export default function LibraryStoryCard({
+    story,
+    viewMode = "grid",
+    onShowQR,
+    onShare,
+    onResume,
+}) {
+    const isDraft = story.status === "draft";
+    const isList = viewMode === "list";
+
+    const progress =
+        story.totalSteps > 0
+            ? Math.min(
+                100,
+                Math.max(0, (story.currentStep / story.totalSteps) * 100)
+            )
+            : 0;
+
+    return (
+        <article
+            className={`flex h-full min-w-0 flex-col overflow-hidden rounded-2xl border border-slate-100 bg-white font-body shadow-sm transition-all duration-300 hover:-translate-y-1 hover:shadow-lg dark:border-white/10 dark:bg-[#22263D] ${isList ? "sm:flex-row" : ""
+                }`}
+        >
+            {/* Story cover */}
+            <div className={isList ? "shrink-0 sm:w-64" : "w-full"}>
+                <LibraryStoryCover story={story} />
+            </div>
+
+            {/* Story content */}
+            <div className="flex min-w-0 flex-1 flex-col gap-3 p-4">
+                {/* Category and status */}
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                    <span className="text-[11px] text-slate-500 dark:text-slate-400">
+                        {story.category}
+                    </span>
+
+                    <span
+                        className={`flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[10px] ${isDraft
+                                ? "bg-orange/15 text-orange"
+                                : "bg-green-50 text-green-700 dark:bg-green-500/10 dark:text-green-400"
+                            }`}
+                    >
+                        <span
+                            className={`size-1.5 rounded-full ${isDraft ? "bg-orange" : "bg-green-500"
+                                }`}
+                        />
+
+                        {isDraft ? "مسودة" : "مكتملة"}
+                    </span>
+                </div>
+
+                {/* Story title */}
+                <h3 className="font-display text-base leading-relaxed text-primary dark:text-secondary">
+                    {story.title}
+                </h3>
+
+                {/* Story details */}
+                <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-xs text-slate-500 dark:text-slate-400">
+                    <span className="flex items-center gap-1.5">
+                        <Mic size={14} />
+
+                        {story.narrator}
+                    </span>
+
+                    <span className="flex items-center gap-1.5">
+                        <BookOpen size={14} />
+
+                        {story.childName}
+                    </span>
+                </div>
+
+                <p className="flex-1 text-xs leading-relaxed text-slate-500 dark:text-slate-400">
+                    {story.description}
+                </p>
+
+                {/* Draft progress */}
+                {isDraft && (
+                    <div className="space-y-2 rounded-xl bg-[#EEEFF7] p-3 dark:bg-white/5">
+                        <div className="flex items-center justify-between gap-2 text-xs text-primary dark:text-secondary">
+                            <span>تقدم إنشاء القصة</span>
+
+                            <span>
+                                {story.currentStep} من {story.totalSteps}
+                            </span>
+                        </div>
+
+                        <div
+                            role="progressbar"
+                            aria-label="تقدم إنشاء القصة"
+                            aria-valuemin={0}
+                            aria-valuemax={100}
+                            aria-valuenow={Math.round(progress)}
+                            className="h-2 overflow-hidden rounded-full bg-white dark:bg-white/10"
+                        >
+                            <div
+                                className="h-full rounded-full bg-orange transition-all duration-500"
+                                style={{ width: `${progress}%` }}
+                            />
+                        </div>
+                    </div>
+                )}
+
+                {/* Story actions */}
+                <div className="mt-auto">
+                    <LibraryStoryActions
+                        story={story}
+                        onShowQR={onShowQR}
+                        onShare={onShare}
+                        onResume={onResume}
+                    />
+                </div>
+            </div>
+        </article>
+    );
+}
