@@ -1,13 +1,16 @@
 import { BrowserRouter } from 'react-router'
 import AppRoutes from './routes/AppRoutes'
 import ThemeProvider from './context/ThemeProvider'
+import ErrorBoundary from './components/ErrorBoundary'
 
 export default function App() {
     return (
-        <ThemeProvider>
-            <BrowserRouter>
-                <AppRoutes />
-            </BrowserRouter>
-        </ThemeProvider>
+        <ErrorBoundary>
+            <ThemeProvider>
+                <BrowserRouter>
+                    <AppRoutes />
+                </BrowserRouter>
+            </ThemeProvider>
+        </ErrorBoundary>
     )
 }
