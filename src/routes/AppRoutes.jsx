@@ -10,6 +10,10 @@ const AuthLayout = lazy(() =>
     import('../layouts/AuthLayout')
 )
 
+const NotFoundPage = lazy(() =>
+    import('../pages/website/not-found/NotFoundPage')
+)
+
 const DashboardLayout = lazy(() =>
     import('../layouts/DashboardLayout')
 )
@@ -42,6 +46,7 @@ const AuthPage = lazy(() =>
 const DashboardHomePage = lazy(() =>
     import('../pages/dashboard/DashboardHomePage')
 )
+
 
 // Loading state
 function PageLoading() {
@@ -127,6 +132,14 @@ export default function AppRoutes() {
                         element={
                             <RouteContent>
                                 <SchoolsPage />
+                            </RouteContent>
+                        }
+                    />
+                    <Route
+                        path="*"
+                        element={
+                            <RouteContent>
+                                <NotFoundPage />
                             </RouteContent>
                         }
                     />
