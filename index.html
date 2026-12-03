@@ -4,7 +4,27 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+
   <link rel="icon" type="image/svg+xml" href="/src/assets/images/logo.svg" />
+
+  <link id="hero-dark-preload" rel="preload" as="image" type="image/webp" href="/src/assets/images/hero-dark.webp"
+    fetchpriority="high" media="not all" />
+
+  <link id="hero-light-preload" rel="preload" as="image" type="image/webp" href="/src/assets/images/hero-light.webp"
+    fetchpriority="high" media="not all" />
+
+  <script>
+    if (window.location.pathname === '/') {
+      const theme = localStorage.getItem('hatota-theme') === 'light'
+        ? 'light'
+        : 'dark';
+
+      document
+        .getElementById(`hero-${theme}-preload`)
+        .removeAttribute('media');
+    }
+  </script>
+
   <title>حتوتة | Hatota</title>
 </head>
 

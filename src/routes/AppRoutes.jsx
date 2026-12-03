@@ -1,15 +1,18 @@
-
 import { lazy, Suspense } from 'react'
 import { Routes, Route } from 'react-router'
 
 import WebsiteLayout from '../layouts/website/WebsiteLayout'
-import DashboardLayout from '../layouts/DashboardLayout'
-import AuthLayout from '../layouts/AuthLayout'
-
 import HomePage from '../pages/website/home/HomePage'
-import DashboardHomePage from '../pages/dashboard/DashboardHomePage'
-
 import ScrollReveal from '../components/ScrollReveal'
+
+// Lazy-loaded layouts
+const AuthLayout = lazy(() =>
+    import('../layouts/AuthLayout')
+)
+
+const DashboardLayout = lazy(() =>
+    import('../layouts/DashboardLayout')
+)
 
 // Lazy-loaded pages
 const StoryCreationPage = lazy(() =>
@@ -34,6 +37,10 @@ const SchoolsPage = lazy(() =>
 
 const AuthPage = lazy(() =>
     import('../pages/auth/AuthPage')
+)
+
+const DashboardHomePage = lazy(() =>
+    import('../pages/dashboard/DashboardHomePage')
 )
 
 // Loading state
@@ -67,93 +74,98 @@ function RouteContent({ children }) {
 
 export default function AppRoutes() {
     return (
-        <Routes>
-            <Route path="/" element={<WebsiteLayout />}>
-                <Route
-                    index
-                    element={
-                        <RouteContent>
-                            <HomePage />
-                        </RouteContent>
-                    }
-                />
+        <Suspense fallback={<PageLoading />}>
+            <Routes>
+                <Route path="/" element={<WebsiteLayout />}>
+                    <Route
+                        index
+                        element={
+                            <RouteContent>
+                                <HomePage />
+                            </RouteContent>
+                        }
+                    />
+
+                    <Route
+                        path="create-story"
+                        element={
+                            <RouteContent>
+                                <StoryCreationPage />
+                            </RouteContent>
+                        }
+                    />
+
+                    <Route
+                        path="library"
+                        element={
+                            <RouteContent>
+                                <LibraryPage />
+                            </RouteContent>
+                        }
+                    />
+
+                    <Route
+                        path="library/:storyId"
+                        element={
+                            <RouteContent>
+                                <StoryDetailsPage />
+                            </RouteContent>
+                        }
+                    />
+
+                    <Route
+                        path="profile"
+                        element={
+                            <RouteContent>
+                                <ProfilePage />
+                            </RouteContent>
+                        }
+                    />
+
+                    <Route
+                        path="schools"
+                        element={
+                            <RouteContent>
+                                <SchoolsPage />
+                            </RouteContent>
+                        }
+                    />
+                </Route>
+
+                <Route element={<AuthLayout />}>
+                    <Route
+                        path="/login"
+                        element={
+                            <RouteContent>
+                                <AuthPage mode="login" />
+                            </RouteContent>
+                        }
+                    />
+
+                    <Route
+                        path="/register"
+                        element={
+                            <RouteContent>
+                                <AuthPage mode="register" />
+                            </RouteContent>
+                        }
+                    />
+                </Route>
 
                 <Route
-                    path="create-story"
-                    element={
-                        <RouteContent>
-                            <StoryCreationPage />
-                        </RouteContent>
-                    }
-                />
-
-                <Route
-                    path="library"
-                    element={
-                        <RouteContent>
-                            <LibraryPage />
-                        </RouteContent>
-                    }
-                />
-
-                <Route
-                    path="library/:storyId"
-                    element={
-                        <RouteContent>
-                            <StoryDetailsPage />
-                        </RouteContent>
-                    }
-                />
-
-                <Route
-                    path="profile"
-                    element={
-                        <RouteContent>
-                            <ProfilePage />
-                        </RouteContent>
-                    }
-                />
-
-                <Route
-                    path="schools"
-                    element={
-                        <RouteContent>
-                            <SchoolsPage />
-                        </RouteContent>
-                    }
-                />
-            </Route>
-
-            <Route element={<AuthLayout />}>
-                <Route
-                    path="/login"
-                    element={
-                        <RouteContent>
-                            <AuthPage mode="login" />
-                        </RouteContent>
-                    }
-                />
-
-                <Route
-                    path="/register"
-                    element={
-                        <RouteContent>
-                            <AuthPage mode="register" />
-                        </RouteContent>
-                    }
-                />
-            </Route>
-
-            <Route path="/dashboard" element={<DashboardLayout />}>
-                <Route
-                    index
-                    element={
-                        <RouteContent>
-                            <DashboardHomePage />
-                        </RouteContent>
-                    }
-                />
-            </Route>
-        </Routes>
+                    path="/dashboard"
+                    element={<DashboardLayout />}
+                >
+                    <Route
+                        index
+                        element={
+                            <RouteContent>
+                                <DashboardHomePage />
+                            </RouteContent>
+                        }
+                    />
+                </Route>
+            </Routes>
+        </Suspense>
     )
 }

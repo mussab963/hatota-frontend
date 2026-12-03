@@ -1,7 +1,8 @@
-import MagicRibbon from "../pages/auth/components/MagicRibbon";
 import { Outlet } from "react-router";
+
 import authBackground from "../assets/images/auth/auth-background.webp";
 import MagicStars from "../components/atoms/MagicStars";
+import MagicRibbon from "../pages/auth/components/MagicRibbon";
 import DrowsyEyes from "../pages/auth/components/DrowsyEyes";
 
 const authStars = [
@@ -34,27 +35,14 @@ export default function AuthLayout() {
 
                     <MagicRibbon />
 
+                    <DrowsyEyes />
+
                     <MagicStars
                         stars={authStars}
                         className="[&_.magic-star]:-translate-x-1/2 [&_.magic-star]:-translate-y-1/2 [&_.magic-star]:leading-none"
                     />
 
-                    {/* Magical background animations */}
-                    <div className="absolute left-1/2 top-1/2 hidden aspect-[45/32] w-[max(100vw,140.625dvh)] -translate-x-1/2 -translate-y-1/2 lg:block">
-
-                        <MagicRibbon />
-
-                        <DrowsyEyes />
-
-                        <MagicStars
-                            stars={authStars}
-                            className="[&_.magic-star]:-translate-x-1/2 [&_.magic-star]:-translate-y-1/2 [&_.magic-star]:leading-none"
-                        />
-
-                    </div>
-
                 </div>
-
             </div>
 
             {/* Authentication content */}
