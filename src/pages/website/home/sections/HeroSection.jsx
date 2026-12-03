@@ -3,9 +3,8 @@ import { useContext } from 'react'
 import { ThemeContext } from '../../../../context/ThemeContext'
 import MagicStars from '../../../../components/atoms/MagicStars'
 import HeroContent from '../components/HeroContent'
-
-import heroDark from '../../../../assets/images/hero-dark.jpeg'
-import heroLight from '../../../../assets/images/hero-light.jpeg'
+import heroDark from '../../../../assets/images/hero-dark.webp'
+import heroLight from '../../../../assets/images/hero-light.webp'
 
 export default function HeroSection() {
     const { theme } = useContext(ThemeContext)
