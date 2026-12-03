@@ -1,3 +1,9 @@
+import DashboardWelcomeSection from './sections/DashboardWelcomeSection'
+
 export default function DashboardHomePage() {
-    return <h1>لوحة التحكم</h1>
+  return (
+    <>
+      <DashboardWelcomeSection />
+    </>
+  )
 }

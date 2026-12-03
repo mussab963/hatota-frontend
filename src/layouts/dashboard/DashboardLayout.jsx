@@ -57,10 +57,9 @@ export default function DashboardLayout() {
                     onMenuClick={toggleSidebar}
                     isSidebarOpen={isSidebarOpen}
                 />
-
-                <main className="min-w-0 flex-1">
-                    <Outlet />
-                </main>
+<main className="min-w-0 flex-1 p-4 sm:p-6 xl:p-10">
+  <Outlet />
+</main>
 
             </div>
         </div>
