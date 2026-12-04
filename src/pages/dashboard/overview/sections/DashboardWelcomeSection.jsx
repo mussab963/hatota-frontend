@@ -1,7 +1,7 @@
 import {
   CalendarDays,
   ChevronDown,
-  Monitor,
+  
   Megaphone,
 } from 'lucide-react'
 
@@ -49,14 +49,7 @@ export default function DashboardWelcomeSection() {
           <ChevronDown size={14} aria-hidden="true" />
         </button>
 
-        <button
-          type="button"
-          className="flex min-h-11 items-center justify-center gap-2 rounded-full border border-primary/10 bg-white px-4 text-sm text-primary transition-colors hover:bg-primary/5 dark:border-white/10 dark:bg-white/5 dark:text-white dark:hover:bg-white/10"
-        >
-          <Monitor size={16} aria-hidden="true" />
-
-          <span>إصدار كود QR لمدرسة +</span>
-        </button>
+    
 
         <button
           type="button"

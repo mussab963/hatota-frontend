@@ -2,7 +2,7 @@ import { Routes, Route } from 'react-router'
 import WebsiteLayout from '../layouts/website/WebsiteLayout'
 import DashboardLayout from '../layouts/dashboard/DashboardLayout'
 import HomePage from '../pages/website/home/HomePage'
-import DashboardHomePage from '../pages/dashboard/DashboardHomePage'
+import DashboardHomePage from '../pages/dashboard/overview/DashboardHomePage'
 import StoryCreationPage from '../pages/website/story-creation/StoryCreationPage'
 import LibraryPage from '../pages/website/library/LibraryPage'
 export default function AppRoutes() {
