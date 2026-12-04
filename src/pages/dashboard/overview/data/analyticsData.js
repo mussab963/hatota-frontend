@@ -1,7 +1,7 @@
 export const periodOptions = [
-  { value: 'weekly', label: 'أسبوعي' },
-  { value: 'monthly', label: 'شهري' },
-  { value: 'yearly', label: 'سنوي' },
+  { value: 'weekly', label: 'أسبوعي', fullLabel: 'آخر 7 أيام' },
+  { value: 'monthly', label: 'شهري', fullLabel: 'آخر 30 يوماً' },
+  { value: 'yearly', label: 'سنوي', fullLabel: 'آخر سنة' },
 ]
 
 export const analyticsData = {
@@ -52,4 +52,7 @@ export function getAnalyticsTotals(series) {
     }),
     { listening: 0, scans: 0 }
   )
+}
+export function getValidPeriod(period) {
+  return Object.hasOwn(analyticsData, period) ? period : 'monthly'
 }

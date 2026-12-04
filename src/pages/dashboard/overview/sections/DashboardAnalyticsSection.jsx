@@ -1,4 +1,4 @@
-import { useState } from 'react'
+import { useSearchParams } from 'react-router'
 
 import AnalyticsBarChart from '../components/AnalyticsBarChart'
 import ListeningCompletionChart from '../components/ListeningCompletionChart'
@@ -8,11 +8,20 @@ import {
   periodOptions,
   numberFormatter,
   getAnalyticsTotals,
+  getValidPeriod,
 } from '../data/analyticsData'
 
 export default function DashboardAnalyticsSection() {
-  const [period, setPeriod] = useState('monthly')
+const [searchParams, setSearchParams] = useSearchParams()
+const period = getValidPeriod(searchParams.get('period'))
 
+const setPeriod = value => {
+  setSearchParams(previous => {
+    const params = new URLSearchParams(previous)
+    params.set('period', value)
+    return params
+  }, { replace: true, preventScrollReset: true })
+}
   const { series, completionRate } = analyticsData[period]
   const totals = getAnalyticsTotals(series)
 
