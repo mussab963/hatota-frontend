@@ -9,40 +9,23 @@ export default function DashboardLayout() {
     const [isSidebarOpen, setIsSidebarOpen] = useState(false)
     const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(false)
 
-    const toggleSidebar = () => {
-        setIsSidebarOpen(prev => !prev)
-    }
-
-    const closeSidebar = () => {
-        setIsSidebarOpen(false)
-    }
-
-    const toggleSidebarCollapse = () => {
-        setIsSidebarCollapsed(prev => !prev)
-    }
+    const toggleSidebar = () => setIsSidebarOpen(prev => !prev)
+    const closeSidebar = () => setIsSidebarOpen(false)
+    const toggleSidebarCollapse = () => setIsSidebarCollapsed(prev => !prev)
 
     useEffect(() => {
         if (!isSidebarOpen) return
 
         const handleKeyDown = (event) => {
-            if (event.key === 'Escape') {
-                setIsSidebarOpen(false)
-            }
+            if (event.key === 'Escape') closeSidebar()
         }
 
         window.addEventListener('keydown', handleKeyDown)
-
-        return () => {
-            window.removeEventListener('keydown', handleKeyDown)
-        }
+        return () => window.removeEventListener('keydown', handleKeyDown)
     }, [isSidebarOpen])
 
     return (
-        <div
-            dir="rtl"
-            className="flex min-h-screen bg-primary/5 font-body text-primary dark:bg-[#191C30] dark:text-white"
-        >
-            {/* Mobile Overlay */}
+        <div dir="rtl" className="flex min-h-screen bg-primary/5 font-body text-primary dark:bg-[#191C30] dark:text-white">
             {isSidebarOpen && (
                 <div
                     aria-hidden="true"
@@ -55,21 +38,20 @@ export default function DashboardLayout() {
                 isOpen={isSidebarOpen}
                 isCollapsed={isSidebarCollapsed}
                 onClose={closeSidebar}
+                onCollapse={toggleSidebarCollapse}
             />
 
             <div className="flex min-w-0 flex-1 flex-col">
-
                 <DashboardHeader
                     onMenuClick={toggleSidebar}
-                    onCollapseClick={toggleSidebarCollapse}
                     isSidebarOpen={isSidebarOpen}
-                    isSidebarCollapsed={isSidebarCollapsed}
                 />
 
                 <main className="flex min-w-0 flex-1 flex-col gap-8 p-4 sm:p-6 xl:p-10">
                     <Outlet />
                 </main>
-               <DashboardFooter /> 
+
+                <DashboardFooter />
             </div>
         </div>
     )
