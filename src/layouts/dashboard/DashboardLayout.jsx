@@ -1,10 +1,13 @@
 import { useState, useEffect } from 'react'
 import { Outlet } from 'react-router'
+
 import DashboardHeader from './DashboardHeader'
 import DashboardSidebar from './DashboardSidebar'
+import DashboardFooter from './DashboardFooter'
 
 export default function DashboardLayout() {
     const [isSidebarOpen, setIsSidebarOpen] = useState(false)
+    const [isSidebarCollapsed, setIsSidebarCollapsed] = useState(false)
 
     const toggleSidebar = () => {
         setIsSidebarOpen(prev => !prev)
@@ -12,6 +15,10 @@ export default function DashboardLayout() {
 
     const closeSidebar = () => {
         setIsSidebarOpen(false)
+    }
+
+    const toggleSidebarCollapse = () => {
+        setIsSidebarCollapsed(prev => !prev)
     }
 
     useEffect(() => {
@@ -44,23 +51,25 @@ export default function DashboardLayout() {
                 />
             )}
 
-            {/* Sidebar */}
             <DashboardSidebar
                 isOpen={isSidebarOpen}
+                isCollapsed={isSidebarCollapsed}
                 onClose={closeSidebar}
             />
 
-            {/* Main Layout */}
             <div className="flex min-w-0 flex-1 flex-col">
 
                 <DashboardHeader
                     onMenuClick={toggleSidebar}
+                    onCollapseClick={toggleSidebarCollapse}
                     isSidebarOpen={isSidebarOpen}
+                    isSidebarCollapsed={isSidebarCollapsed}
                 />
-<main className="min-w-0 flex-1 p-4 sm:p-6 xl:p-10">
-  <Outlet />
-</main>
 
+                <main className="flex min-w-0 flex-1 flex-col gap-8 p-4 sm:p-6 xl:p-10">
+                    <Outlet />
+                </main>
+               <DashboardFooter /> 
             </div>
         </div>
     )
