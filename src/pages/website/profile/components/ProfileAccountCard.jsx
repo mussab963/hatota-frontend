@@ -1,52 +1,51 @@
-
 import {
-    Camera,
     Mail,
     Phone,
     LogOut,
     BadgeCheck,
-    UserRound,
 } from 'lucide-react'
+import { useState } from 'react'
+import { useNavigate } from 'react-router';
+import { useAuth } from '../../../../hooks/useAuth';
+import Button from '../../../../components/atoms/Button';
+import ChildProfileCard from './ChildProfileCard';
+import AccountAvatar from './AccountAvatar';
 
-import Button from '../../../../components/atoms/Button'
-import ChildProfileCard from './ChildProfileCard'
+export default function ProfileAccountCard({
+    account,
+    childrenProfiles,
+    childrenStatus,
+    onRetryChildren,
+    onAddChild,
+    onEditChild,
+}) {
+    const { signOut } = useAuth()
+    const navigate = useNavigate()
 
-export default function ProfileAccountCard({ account, childrenProfiles }) {
+    const [isLoggingOut, setIsLoggingOut] = useState(false)
+
+    // End the session and return to the home page
+    async function handleLogout() {
+        if (isLoggingOut) return
+
+        setIsLoggingOut(true)
+
+        try {
+            await signOut()
+        } catch {
+            // AuthProvider clears the local session even if the request fails
+        } finally {
+            setIsLoggingOut(false)
+            navigate('/', { replace: true })
+        }
+    }
     return (
         <div className="flex flex-col gap-5 rounded-3xl bg-white p-4 shadow-lg shadow-primary/5 dark:bg-primary/20 xl:flex-row xl:items-center xl:justify-between">
 
             {/* Account Information */}
             <div className="flex min-w-0 flex-col items-center gap-4 sm:flex-row">
 
-                <div className="relative shrink-0">
-
-                    <div className="flex size-28 items-center justify-center overflow-hidden rounded-2xl border-2 border-primary/10 bg-slate-50 dark:border-white/10 dark:bg-white/5">
-
-                        {account.image ? (
-                            <img
-                                src={account.image}
-                                alt={account.name}
-                                className="size-full object-cover"
-                            />
-                        ) : (
-                            <UserRound
-                                size={48}
-                                className="text-primary/60 dark:text-white/60"
-                            />
-                        )}
-
-                    </div>
-
-                    <button
-                        type="button"
-                        disabled
-                        aria-label="تغيير صورة الحساب"
-                        className="absolute -bottom-1 -left-1 flex size-9 items-center justify-center rounded-full bg-primary text-white shadow-md disabled:cursor-not-allowed"
-                    >
-                        <Camera size={17} />
-                    </button>
-
-                </div>
+                <AccountAvatar name={account.name} />
 
                 <div className="min-w-0 space-y-3 text-center sm:text-start">
 
@@ -93,34 +92,70 @@ export default function ProfileAccountCard({ account, childrenProfiles }) {
                     </p>
 
                     <h3 className="font-body text-sm font-normal text-primary dark:text-white">
-                        ملفات الأطفال ({childrenProfiles.length})
-                    </h3>
+                        ملفات الأطفال
+                        {childrenStatus === 'success'
+                            ? ` (${childrenProfiles.length})`
+                            : ''}                    </h3>
 
                 </div>
 
-                {childrenProfiles.map((child) => (
-                    <ChildProfileCard
-                        key={child.id}
-                        name={child.name}
-                        age={child.age}
-                    />
-                ))}
+                {childrenStatus === 'loading' && (
+                    <p role="status" className="font-body text-xs text-primary dark:text-white">
+                        جاري تحميل ملفات الأطفال...
+                    </p>
+                )}
+
+                {childrenStatus === 'error' && (
+                    <div role="alert" className="space-y-2 font-body text-xs text-primary dark:text-white">
+                        <p>تعذر تحميل ملفات الأطفال.</p>
+
+                        <Button
+                            variant="outline"
+                            onClick={onRetryChildren}
+                        >
+                            إعادة المحاولة
+                        </Button>
+                    </div>
+                )}
+
+                {childrenStatus === 'success' &&
+                    childrenProfiles.length === 0 && (
+                        <p className="font-body text-xs text-primary/70 dark:text-white/70">
+                            لم تتم إضافة أطفال بعد.
+                        </p>
+                    )}
+
+                {childrenStatus === 'success' &&
+                    childrenProfiles.map(child => (
+                        <ChildProfileCard
+                            key={child.id}
+                            name={child.name}
+                            birthYear={child.birthYear}
+                        />
+                    ))}
 
                 <Button
+                    type="button"
                     variant="outline"
-                    disabled
+                    onClick={onAddChild}
+                    disabled={!onAddChild}
                     className="dark:border-white/20 dark:text-white"
                 >
                     إضافة طفل
                 </Button>
 
-                <Button disabled>
+                <Button
+                    type="button"
+                    onClick={onEditChild}
+                    disabled={!onEditChild}
+                >
                     تعديل الملف
                 </Button>
 
                 <button
                     type="button"
-                    disabled
+                    onClick={handleLogout}
+                    disabled={isLoggingOut}
                     aria-label="تسجيل الخروج"
                     className="flex size-9 items-center justify-center rounded-full bg-white text-primary dark:bg-[#191C30] dark:text-white disabled:cursor-not-allowed"
                 >

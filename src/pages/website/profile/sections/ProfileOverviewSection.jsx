@@ -1,4 +1,3 @@
-
 import MagicStars from '../../../../components/atoms/MagicStars'
 import ProfileAccountCard from '../components/ProfileAccountCard'
 
@@ -10,8 +9,14 @@ const overviewStars = [
 
 export default function ProfileOverviewSection({
     remainingStories,
+    summaryStatus,
+    onRetrySummary,
     account,
     childrenProfiles,
+    childrenStatus,
+    onRetryChildren,
+    onAddChild,
+    onEditChild,
 }) {
     return (
         <section className="space-y-4">
@@ -30,8 +35,8 @@ export default function ProfileOverviewSection({
                     </h1>
 
                     <p className="font-body text-sm leading-7 text-primary/80 dark:text-white/80 md:text-base">
-                        إدارة بياناتك العائلية، مفاتيح الأمان والخصوصية الصارمة،
-                        والوصول الفوري والآمن لقصص أبطالك الصغار.
+                        إدارة بياناتك العائلية، مفاتيح الأمان والخصوصية،
+                        والوصول إلى قصص أبطالك الصغار.
                     </p>
 
                 </div>
@@ -42,9 +47,28 @@ export default function ProfileOverviewSection({
                         رصيد الحكايات المتوفر
                     </p>
 
-                    <p className="font-body text-base">
-                        {remainingStories} قصة سحرية
+                    <p
+                        role="status"
+                        className="font-body text-base"
+                    >
+                        {summaryStatus === 'loading'
+                            ? 'جاري التحميل...'
+                            : summaryStatus === 'error'
+                                ? 'تعذر تحميل الرصيد'
+                                : remainingStories == null
+                                    ? 'غير متاح حالياً'
+                                    : `${remainingStories} قصة سحرية`}
                     </p>
+
+                    {summaryStatus === 'error' && (
+                        <button
+                            type="button"
+                            onClick={onRetrySummary}
+                            className="font-body text-xs underline"
+                        >
+                            إعادة المحاولة
+                        </button>
+                    )}
 
                 </div>
 
@@ -53,6 +77,10 @@ export default function ProfileOverviewSection({
             <ProfileAccountCard
                 account={account}
                 childrenProfiles={childrenProfiles}
+                childrenStatus={childrenStatus}
+                onRetryChildren={onRetryChildren}
+                onAddChild={onAddChild}
+                onEditChild={onEditChild}
             />
 
         </section>

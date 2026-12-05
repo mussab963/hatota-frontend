@@ -1,20 +1,20 @@
-
 import { CreditCard, ShieldCheck } from 'lucide-react'
-
 import FormSection from '../../../../components/molecules/FormSection'
 import Button from '../../../../components/atoms/Button'
-
 import StorySummary from '../components/StorySummary'
 import PlanOption from '../components/PlanOption'
-
 import { plans } from '../data/storyPlanOptions'
 
 export default function StoryReviewSection({
     summary,
     selectedPlan,
     setSelectedPlan,
-    missingFields = [],
+    missingFields,
     onConfirm,
+    previewStatus,
+    previewError,
+    onSubmit,
+    submission,
 }) {
     const currentPlan = plans.find(
         plan => plan.value === selectedPlan
@@ -120,14 +120,58 @@ export default function StoryReviewSection({
                         </div>
                     )}
 
-                    {/* Submit */}
+                    {/* Preview and submission feedback */}
+                    {previewStatus === 'error' && (
+                        <p role="alert" className="font-body text-sm text-red-500">
+                            {previewError}
+                        </p>
+                    )}
+
+                    {previewStatus === 'success' && (
+                        <div
+                            role="status"
+                            className="space-y-2 rounded-xl bg-teal/10 p-4 font-body text-sm text-teal"
+                        >
+                            <p>تم التحقق من بيانات القصة بنجاح.</p>
+
+                            <p className="text-xs leading-6">
+                                عند تأكيد الإرسال سيتم استخدام رصيد قصة
+                                دون إجراء عملية دفع مصرفية.
+                            </p>
+                        </div>
+                    )}
+
+                    {submission?.error && (
+                        <p
+                            role="alert"
+                            className="rounded-xl bg-red-500/10 p-4 font-body text-sm text-red-500"
+                        >
+                            {submission.error}
+                        </p>
+                    )}
+
                     <Button
                         type="button"
-                        onClick={onConfirm}
-                        disabled={!summary.isComplete}
-                        className="w-full cursor-pointer"
+                        onClick={
+                            previewStatus === 'success'
+                                ? onSubmit
+                                : onConfirm
+                        }
+                        disabled={
+                            !summary.isComplete ||
+                            previewStatus === 'loading' ||
+                            submission?.status === 'loading' ||
+                            submission?.status === 'unknown'
+                        }
+                        className="w-full"
                     >
-                        تأكيد الطلب التجريبي ومعاينة القصة
+                        {submission?.status === 'loading'
+                            ? 'جاري إرسال طلب القصة...'
+                            : previewStatus === 'loading'
+                                ? 'جاري معاينة القصة...'
+                                : previewStatus === 'success'
+                                    ? 'تأكيد وإرسال القصة للإنتاج'
+                                    : 'معاينة القصة قبل الإنشاء'}
                     </Button>
 
                 </div>

@@ -1,23 +1,76 @@
-import { useState } from "react";
-import { ArrowLeft } from "lucide-react";
+import { useState } from 'react'
+import { ArrowLeft, LoaderCircle } from 'lucide-react'
+import Button from '../../../components/atoms/Button'
+import FormField from '../../../components/molecules/FormField'
+import PasswordField from './PasswordField'
+import { useAuth } from '../../../hooks/useAuth'
 
-import Button from "../../../components/atoms/Button";
-import FormField from "../../../components/molecules/FormField";
-import PasswordField from "./PasswordField";
+function getLoginError(error) {
+    const status = error.response?.status
+
+    if (status === 401) {
+        return 'البريد الإلكتروني أو كلمة المرور غير صحيحة.'
+    }
+
+    if (status === 403) {
+        return 'لا يمكنك تسجيل الدخول إلى هذا الحساب حالياً.'
+    }
+
+    if (status === 429) {
+        return 'محاولات كثيرة، يرجى المحاولة لاحقاً.'
+    }
+
+    if (status === 400) {
+        return 'يرجى التحقق من البيانات المدخلة.'
+    }
+
+    if (!error.response) {
+        return 'تعذر إتمام تسجيل الدخول. يرجى المحاولة مجدداً.'
+    }
+
+    return 'حدث خطأ أثناء تسجيل الدخول، يرجى المحاولة مجدداً.'
+}
 
 export default function LoginForm() {
-    const [message, setMessage] = useState("");
+    const { signIn } = useAuth()
 
-    function handleSubmit(event) {
-        event.preventDefault();
+    const [message, setMessage] = useState('')
+    const [isSubmitting, setIsSubmitting] = useState(false)
 
-        setMessage(
-            "واجهة تجريبية، تسجيل الدخول الفعلي غير متاح حالياً."
-        );
+    async function handleSubmit(event) {
+        event.preventDefault()
+
+        if (isSubmitting) return
+
+        const formData = new FormData(event.currentTarget)
+
+        const email = String(
+            formData.get('email') ?? ''
+        ).trim()
+
+        const password = String(
+            formData.get('password') ?? ''
+        )
+
+        setMessage('')
+        setIsSubmitting(true)
+
+        try {
+            await signIn({ email, password })
+        } catch (error) {
+            setMessage(getLoginError(error))
+        } finally {
+            setIsSubmitting(false)
+        }
     }
 
     return (
-        <form onSubmit={handleSubmit} className="space-y-4">
+        <form
+            onSubmit={handleSubmit}
+            onChange={() => setMessage('')}
+            aria-busy={isSubmitting}
+            className="space-y-4"
+        >
             <FormField
                 label="البريد الإلكتروني"
                 name="email"
@@ -25,6 +78,7 @@ export default function LoginForm() {
                 dir="ltr"
                 placeholder="sara@example.com"
                 autoComplete="email"
+                maxLength={255}
                 required
             />
 
@@ -58,20 +112,37 @@ export default function LoginForm() {
             <Button
                 type="submit"
                 variant="secondary"
+                disabled={isSubmitting}
                 className="w-full rounded-full shadow-md"
             >
-                تسجيل الدخول ومتابعة الحكايات
-                <ArrowLeft size={18} aria-hidden="true" />
+                {isSubmitting ? (
+                    <>
+                        جاري تسجيل الدخول...
+                        <LoaderCircle
+                            size={18}
+                            className="animate-spin motion-reduce:animate-none"
+                            aria-hidden="true"
+                        />
+                    </>
+                ) : (
+                    <>
+                        تسجيل الدخول ومتابعة الحكايات
+                        <ArrowLeft
+                            size={18}
+                            aria-hidden="true"
+                        />
+                    </>
+                )}
             </Button>
 
             {message && (
                 <p
-                    role="status"
-                    className="rounded-xl bg-primary/5 p-3 text-center text-xs leading-relaxed text-primary dark:bg-white/5 dark:text-white"
+                    role="alert"
+                    className="rounded-xl bg-red-500/10 p-3 text-center text-xs leading-relaxed text-red-600 dark:text-red-400"
                 >
                     {message}
                 </p>
             )}
         </form>
-    );
+    )
 }

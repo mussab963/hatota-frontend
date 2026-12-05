@@ -1,9 +1,13 @@
+
 import { lazy, Suspense } from 'react'
 import { Routes, Route } from 'react-router'
 
 import WebsiteLayout from '../layouts/website/WebsiteLayout'
 import HomePage from '../pages/website/home/HomePage'
 import ScrollReveal from '../components/ScrollReveal'
+
+import ProtectedRoute from './ProtectedRoute'
+import GuestRoute from './GuestRoute'
 
 // Lazy-loaded layouts
 const AuthLayout = lazy(() =>
@@ -21,6 +25,10 @@ const DashboardLayout = lazy(() =>
 // Lazy-loaded pages
 const StoryCreationPage = lazy(() =>
     import('../pages/website/story-creation/StoryCreationPage')
+)
+
+const SubscriptionsGiftsPage = lazy(() =>
+    import('../pages/website/subscriptions-gifts/SubscriptionsGiftsPage')
 )
 
 const LibraryPage = lazy(() =>
@@ -46,7 +54,6 @@ const AuthPage = lazy(() =>
 const DashboardHomePage = lazy(() =>
     import('../pages/dashboard/DashboardHomePage')
 )
-
 
 // Loading state
 function PageLoading() {
@@ -81,7 +88,10 @@ export default function AppRoutes() {
     return (
         <Suspense fallback={<PageLoading />}>
             <Routes>
+
                 <Route path="/" element={<WebsiteLayout />}>
+
+                    {/* Public routes */}
                     <Route
                         index
                         element={
@@ -91,50 +101,64 @@ export default function AppRoutes() {
                         }
                     />
 
-                    <Route
-                        path="create-story"
-                        element={
-                            <RouteContent>
-                                <StoryCreationPage />
-                            </RouteContent>
-                        }
-                    />
+                    {/* Protected routes */}
+                    <Route element={<ProtectedRoute />}>
 
-                    <Route
-                        path="library"
-                        element={
-                            <RouteContent>
-                                <LibraryPage />
-                            </RouteContent>
-                        }
-                    />
+                        <Route
+                            path="create-story"
+                            element={
+                                <RouteContent>
+                                    <StoryCreationPage />
+                                </RouteContent>
+                            }
+                        />
 
-                    <Route
-                        path="library/:storyId"
-                        element={
-                            <RouteContent>
-                                <StoryDetailsPage />
-                            </RouteContent>
-                        }
-                    />
+                        <Route
+                            path="library"
+                            element={
+                                <RouteContent>
+                                    <LibraryPage />
+                                </RouteContent>
+                            }
+                        />
 
-                    <Route
-                        path="profile"
-                        element={
-                            <RouteContent>
-                                <ProfilePage />
-                            </RouteContent>
-                        }
-                    />
+                        <Route
+                            path="library/:storyId"
+                            element={
+                                <RouteContent>
+                                    <StoryDetailsPage />
+                                </RouteContent>
+                            }
+                        />
 
-                    <Route
-                        path="schools"
-                        element={
-                            <RouteContent>
-                                <SchoolsPage />
-                            </RouteContent>
-                        }
-                    />
+                        <Route
+                            path="profile"
+                            element={
+                                <RouteContent>
+                                    <ProfilePage />
+                                </RouteContent>
+                            }
+                        />
+                        <Route
+                            path="subscriptions-gifts"
+                            element={
+                                <RouteContent>
+                                    <SubscriptionsGiftsPage />
+                                </RouteContent>
+                            }
+                        />
+                        <Route
+                            path="schools"
+                            element={
+                                <RouteContent>
+                                    <SchoolsPage />
+                                </RouteContent>
+                            }
+                        />
+
+                    </Route>
+
+                    {/* Not found */}
                     <Route
                         path="*"
                         element={
@@ -143,28 +167,35 @@ export default function AppRoutes() {
                             </RouteContent>
                         }
                     />
+
                 </Route>
 
-                <Route element={<AuthLayout />}>
-                    <Route
-                        path="/login"
-                        element={
-                            <RouteContent>
-                                <AuthPage mode="login" />
-                            </RouteContent>
-                        }
-                    />
+                {/* Guest-only routes */}
+                <Route element={<GuestRoute />}>
+                    <Route element={<AuthLayout />}>
 
-                    <Route
-                        path="/register"
-                        element={
-                            <RouteContent>
-                                <AuthPage mode="register" />
-                            </RouteContent>
-                        }
-                    />
+                        <Route
+                            path="/login"
+                            element={
+                                <RouteContent>
+                                    <AuthPage mode="login" />
+                                </RouteContent>
+                            }
+                        />
+
+                        <Route
+                            path="/register"
+                            element={
+                                <RouteContent>
+                                    <AuthPage mode="register" />
+                                </RouteContent>
+                            }
+                        />
+
+                    </Route>
                 </Route>
 
+                {/* Dashboard routes */}
                 <Route
                     path="/dashboard"
                     element={<DashboardLayout />}
@@ -178,6 +209,7 @@ export default function AppRoutes() {
                         }
                     />
                 </Route>
+
             </Routes>
         </Suspense>
     )

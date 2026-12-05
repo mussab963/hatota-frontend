@@ -3,32 +3,26 @@ import cartoonImage from "../../../../assets/images/art-cartoon.webp";
 import watercolorImage from "../../../../assets/images/art-watercolor.webp";
 import threeDImage from "../../../../assets/images/art-3d.webp";
 
-export const artStyles = [
-  {
-    value: "realistic",
-    image: realisticImage,
-    title: "واقعي خيالي فاخر",
-    description: "تفاصيل حية تأسر العين مستوحاة من الحياة",
-  },
-  {
-    value: "cartoon",
-    image: cartoonImage,
-    title: "كرتوني لطيف ومرح",
-    description: "ألوان مشرقة وأشكال مرحة بسيطة",
-  },
-  {
-    value: "watercolor",
-    image: watercolorImage,
-    title: "ألوان مائية حالمة",
-    description: "كلاسيكي دافئ ولمسات ريشة هادئة للنوم",
-  },
-  {
-    value: "3d",
-    image: threeDImage,
-    title: "سحري ثلاثي الأبعاد (Pixar)",
-    description: "إضاءة حية وأبعاد عميقة محببة للأطفال",
-  },
-];
+// Local artwork for backend art styles
+const styleImages = {
+  storybook: realisticImage,
+  cartoon: cartoonImage,
+  watercolor: watercolorImage,
+  "pixar-3d": threeDImage,
+};
+
+// Adapt backend art styles to the existing cards
+export function mapArtStyles(styles) {
+  return styles
+    .filter((style) => style.isActive)
+    .sort((a, b) => a.sortOrder - b.sortOrder)
+    .map((style) => ({
+      value: String(style.id),
+      image: styleImages[style.code] ?? style.previewUrl,
+      title: style.name,
+      description: style.description,
+    }));
+}
 
 export const colors = [
   { color: "#273D88", label: "أزرق" },

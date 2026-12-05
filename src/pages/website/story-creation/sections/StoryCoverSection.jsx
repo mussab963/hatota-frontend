@@ -1,24 +1,25 @@
-
 import FormSection from '../../../../components/molecules/FormSection'
 import Select from '../../../../components/atoms/Select'
-
+import Button from '../../../../components/atoms/Button'
 import ArtStyleCard from '../components/ArtStyleCard'
 import CoverColorOption from '../components/CoverColorOption'
 
 import {
-    artStyles,
     colors,
     hairOptions,
     accessoryOptions,
 } from '../data/storyCoverOptions'
 
 export default function StoryCoverSection({
+    artStyles = [],
+    status,
+    onRetry,
     coverDetails,
     setCoverDetails,
 }) {
     function updateCover(field, value) {
-        setCoverDetails(prev => ({
-            ...prev,
+        setCoverDetails(previous => ({
+            ...previous,
             [field]: value,
         }))
     }
@@ -41,18 +42,54 @@ export default function StoryCoverSection({
                             اختر نمط الرسم
                         </legend>
 
-                        <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+                        {status === 'loading' && (
+                            <p
+                                role="status"
+                                className="py-6 text-center font-body text-sm text-primary dark:text-white"
+                            >
+                                جاري تحميل أنماط الرسم...
+                            </p>
+                        )}
 
-                            {artStyles.map(style => (
-                                <ArtStyleCard
-                                    key={style.value}
-                                    {...style}
-                                    checked={coverDetails.artStyle === style.value}
-                                    onChange={event => updateCover('artStyle', event.target.value)}
-                                />
-                            ))}
+                        {status === 'error' && (
+                            <div
+                                role="alert"
+                                className="space-y-4 py-6 text-center font-body text-sm text-primary dark:text-white"
+                            >
+                                <p>تعذر تحميل أنماط الرسم.</p>
 
-                        </div>
+                                <Button
+                                    variant="outline"
+                                    onClick={onRetry}
+                                >
+                                    إعادة المحاولة
+                                </Button>
+
+                            </div>
+                        )}
+
+                        {status === 'success' && (
+                            <div className="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-4">
+
+                                {artStyles.map(style => (
+                                    <ArtStyleCard
+                                        key={style.value}
+                                        {...style}
+                                        checked={coverDetails.artStyle === style.value}
+                                        onChange={event =>
+                                            updateCover('artStyle', event.target.value)
+                                        }
+                                    />
+                                ))}
+
+                                {!artStyles.length && (
+                                    <p className="text-sm text-primary dark:text-white">
+                                        لا توجد أنماط رسم متاحة حالياً.
+                                    </p>
+                                )}
+
+                            </div>
+                        )}
 
                     </fieldset>
 
@@ -84,7 +121,9 @@ export default function StoryCoverSection({
                                         key={option.color}
                                         {...option}
                                         checked={coverDetails.color === option.color}
-                                        onChange={event => updateCover('color', event.target.value)}
+                                        onChange={event =>
+                                            updateCover('color', event.target.value)
+                                        }
                                     />
                                 ))}
 
@@ -111,7 +150,9 @@ export default function StoryCoverSection({
                                 name="hairStyle"
                                 options={hairOptions}
                                 value={coverDetails.hair}
-                                onChange={event => updateCover('hair', event.target.value)}
+                                onChange={event =>
+                                    updateCover('hair', event.target.value)
+                                }
                             />
 
                         </div>
@@ -130,7 +171,9 @@ export default function StoryCoverSection({
                                 name="coverAccessory"
                                 options={accessoryOptions}
                                 value={coverDetails.accessory}
-                                onChange={event => updateCover('accessory', event.target.value)}
+                                onChange={event =>
+                                    updateCover('accessory', event.target.value)
+                                }
                             />
 
                         </div>

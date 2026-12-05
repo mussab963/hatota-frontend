@@ -1,4 +1,3 @@
-
 import { Link } from 'react-router'
 import { Home, BookOpen, Sparkles } from 'lucide-react'
 import MagicStars from '../../../components/atoms/MagicStars'

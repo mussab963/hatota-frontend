@@ -1,7 +1,6 @@
-
 import { Link } from 'react-router'
 import MagicStars from '../../components/atoms/MagicStars'
-import logo from '../../assets/images/logo.svg'
+import logo from '../../assets/images/logo-footer.svg'
 import { Send } from 'lucide-react'
 
 const footerStars = [
@@ -152,8 +151,6 @@ function FooterColumn({ title, links }) {
     )
 }
 
-
-
 export default function Footer() {
     return (
         <footer
@@ -173,8 +170,8 @@ export default function Footer() {
                         <Link to="/" className="mb-5 flex items-center gap-3">
                             <img
                                 src={logo}
-                                alt=""
-                                className="size-10 rounded-sm bg-white p-1 object-contain"
+                                alt="حتوتة"
+                                className="h-20 w-auto shrink-0 object-contain"
                             />
 
                             <h2 className="font-display text-2xl font-bold leading-8">
