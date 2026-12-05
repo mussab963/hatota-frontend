@@ -1,3 +1,3 @@
 export default function DashboardSettingsPage() {
-    return null
+  return <h1>الإعدادات والخصوصية</h1>
 }

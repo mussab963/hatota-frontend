@@ -1,101 +1,69 @@
-import SettingsToggle from '../components/SettingsToggle'
+import { useState } from 'react'
+import { Save } from 'lucide-react'
 
-const retentionOptions = [
-  { value: '90', label: '90 يوماً' },
-  { value: '180', label: '180 يوماً' },
-  { value: '365', label: 'سنة واحدة' },
-]
+import PrivacySettingsSection from './PrivacySettingsSection'
+import SystemSettingsSection from './SystemSettingsSection'
 
-const settingsItems = [
-  {
-    key: 'encryptChildrenData',
-    label: 'تشفير بيانات الأطفال والقصص',
-    description: 'حماية البيانات ومنع الوصول غير المصرح به.',
-  },
-  {
-    key: 'autoDeleteData',
-    label: 'الحذف التلقائي للبيانات المؤقتة',
-    description: 'حذف البيانات المؤقتة بشكل دوري.',
-  },
-  {
-    key: 'hideChildrenNames',
-    label: 'إخفاء أسماء الأطفال',
-    description: 'إخفاء الأسماء في سجلات العمليات الإدارية.',
-  },
-]
+const initialSettings = {
+  encryptChildrenData: true,
+  autoDeleteData: false,
+  hideChildrenNames: false,
+  retentionPeriod: '90',
+  autoActivateQR: false,
+  allowStoryGifting: false,
+  instantNotifications: false,
+}
 
-const selectClass = `
-  min-h-11 w-full rounded-xl border border-primary/10
-  bg-primary/5 px-4 text-sm outline-none
-  transition-colors focus:border-primary
-  dark:border-white/10 dark:bg-white/5
-`
+export default function DashboardSettingsSection() {
+  const [settings, setSettings] = useState(initialSettings)
+  const [savedSettings, setSavedSettings] = useState(initialSettings)
+  const [saveMessage, setSaveMessage] = useState('')
 
-export default function PrivacySettingsSection({
-  settings,
-  onChange,
-}) {
+  const hasChanges = Object.keys(settings).some(
+    key => settings[key] !== savedSettings[key]
+  )
+
+  const handleChange = (key, value) => {
+    setSettings(prev => ({ ...prev, [key]: value }))
+    setSaveMessage('')
+  }
+
+  const handleSave = () => {
+    setSavedSettings({ ...settings })
+    setSaveMessage('تم حفظ التغييرات بنجاح.')
+  }
+
   return (
-    <section
-      aria-labelledby="privacy-settings-title"
-      className="flex min-w-0 flex-col gap-6 rounded-2xl
-        border border-primary/10 bg-white p-5
-        dark:border-white/10 dark:bg-white/5 sm:p-6"
-    >
-      {/* Section Header */}
-      <div>
-        <h2
-          id="privacy-settings-title"
-          className="font-display text-lg"
-        >
-          حماية بيانات الأطفال والخصوصية
-        </h2>
-
-        <p className="mt-2 text-xs leading-relaxed opacity-60">
-          إدارة سياسات حماية البيانات والخصوصية في منصة حدوتة.
+    <section className="flex min-w-0 flex-col gap-6">
+      <header>
+        <h1 className="font-display text-xl text-primary dark:text-white sm:text-2xl">
+          الإعدادات والخصوصية
+        </h1>
+        <p className="mt-2 text-sm text-primary/60 dark:text-white/60">
+          إدارة إعدادات النظام وسياسات حماية البيانات والخصوصية.
         </p>
+      </header>
+
+      <div className="grid min-w-0 grid-cols-1 items-start gap-5 xl:grid-cols-2">
+        <PrivacySettingsSection settings={settings} onChange={handleChange} />
+        <SystemSettingsSection settings={settings} onChange={handleChange} />
       </div>
 
-      {/* Privacy Options */}
-      <div className="flex flex-col divide-y divide-primary/10 dark:divide-white/10">
-        {settingsItems.map(item => (
-          <div key={item.key} className="py-5 first:pt-0 last:pb-0">
-            <SettingsToggle
-              label={item.label}
-              description={item.description}
-              checked={settings[item.key]}
-              onChange={value => onChange(item.key, value)}
-            />
-          </div>
-        ))}
-      </div>
+      <footer className="flex flex-wrap items-center justify-between gap-4 rounded-2xl border border-primary/10 bg-white p-4 dark:border-white/10 dark:bg-white/5">
+        <p role="status" aria-live="polite" className="text-xs text-primary/60 dark:text-white/60">
+          {saveMessage || 'تأكد من حفظ التغييرات بعد تعديل الإعدادات.'}
+        </p>
 
-      {/* Retention Period */}
-      <div className="flex flex-col gap-3 border-t border-primary/10 pt-5 dark:border-white/10">
-        <div>
-          <h3 className="text-sm font-bold">
-            مدة الاحتفاظ بالبيانات
-          </h3>
-
-          <p className="mt-1 text-xs opacity-60">
-            تحديد المدة التي يتم خلالها الاحتفاظ بالبيانات المؤقتة.
-          </p>
-        </div>
-
-        <select
-          value={settings.retentionPeriod}
-          onChange={event =>
-            onChange('retentionPeriod', event.target.value)
-          }
-          className={selectClass}
+        <button
+          type="button"
+          onClick={handleSave}
+          disabled={!hasChanges}
+          className="flex min-h-11 cursor-pointer items-center justify-center gap-2 rounded-full bg-primary px-6 text-sm text-white transition-colors hover:bg-primary/90 disabled:cursor-not-allowed disabled:opacity-40 dark:bg-secondary dark:text-primary"
         >
-          {retentionOptions.map(option => (
-            <option key={option.value} value={option.value}>
-              {option.label}
-            </option>
-          ))}
-        </select>
-      </div>
+          <Save size={17} aria-hidden="true" />
+          حفظ التغييرات
+        </button>
+      </footer>
     </section>
   )
 }
