@@ -39,7 +39,7 @@ export default function ScrollReveal() {
                 animation = gsap.from(element, {
                     opacity: 0,
                     y: direction * 30,
-                    duration: 1.2,
+                    duration: 1.4,
                     ease: 'power2.out',
                     onComplete: stopAnimation
                 })
@@ -47,8 +47,8 @@ export default function ScrollReveal() {
 
             ScrollTrigger.create({
                 trigger: element,
-                start: 'top bottom-=20',
-                end: 'bottom top+=20',
+                start: 'top bottom',
+                end: 'bottom top',
 
                 onEnter: () => reveal(1),
                 onEnterBack: () => reveal(-1),

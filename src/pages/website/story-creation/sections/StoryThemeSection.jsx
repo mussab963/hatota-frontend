@@ -1,81 +1,33 @@
-import { useState } from 'react'
-import { Shield, Users, HandHeart, Moon } from 'lucide-react'
-
 import FormSection from '../../../../components/molecules/FormSection'
+import Button from '../../../../components/atoms/Button'
 
 import StoryWorldCard from '../components/StoryWorldCard'
 import EducationalValueCard from '../components/EducationalValueCard'
 
-import forestImage from '../../../../assets/images/theme-forest.webp'
-import spaceImage from '../../../../assets/images/theme-space.webp'
-import oceanImage from '../../../../assets/images/theme-ocean.webp'
-import schoolImage from '../../../../assets/images/theme-school.webp'
+export default function StoryThemeSection({
+    storyWorlds = [],
+    educationalValues = [],
+    status,
+    onRetry,
+    selectedWorld,
+    setSelectedWorld,
+    selectedValues,
+    setSelectedValues,
+    children,
+}) {
 
-const storyWorlds = [
-    {
-        value: 'forest',
-        image: forestImage,
-        title: 'مغامرة الغابة والحيوانات السحرية',
-        description: 'رحلة للبحث عن كنز مخبأ بين الكائنات اللطيفة وأشجار النور'
-    },
-    {
-        value: 'space',
-        image: spaceImage,
-        title: 'رحلة استكشاف الفضاء والنجوم',
-        description: 'مركبة فضائية تطير بين المجرات الملونة للبحث عن شهاب تائه'
-    },
-    {
-        value: 'ocean',
-        image: oceanImage,
-        title: 'أعماق البحار والشعاب العجيبة',
-        description: 'اكتشاف لؤلؤة الشجاعة مع الدلافين وحراس الشعاب المرجانية'
-    },
-    {
-        value: 'school',
-        image: schoolImage,
-        title: 'أبطال الروضة والمدرسة والمغامرة',
-        description: 'يوم مميز لحل لغز في ساحة اللعب والتعاون'
-    }
-]
-
-const educationalValues = [
-    {
-        value: 'courage',
-        label: 'الشجاعة والثقة بالنفس',
-        icon: Shield
-    },
-    {
-        value: 'cooperation',
-        label: 'مساعدة الأصدقاء والتعاون',
-        icon: Users
-    },
-    {
-        value: 'honesty',
-        label: 'الصدق والأمانة',
-        icon: HandHeart
-    },
-    {
-        value: 'calmness',
-        label: 'الهدوء والنوم المبكر',
-        icon: Moon
-    }
-]
-
-export default function StoryThemeSection() {
-    const [selectedWorld, setSelectedWorld] = useState('forest')
-    const [selectedValues, setSelectedValues] = useState([])
-
-    const handleWorldChange = (event) => {
-        setSelectedWorld(event.target.value)
+    function handleWorldChange(event) {
+        setSelectedWorld(Number(event.target.value))
     }
 
-    const handleValueChange = (event) => {
+    function handleValueChange(event) {
         const { value, checked } = event.target
+        const id = Number(value)
 
-        setSelectedValues(prev =>
+        setSelectedValues(previous =>
             checked
-                ? [...prev, value]
-                : prev.filter(item => item !== value)
+                ? [...previous, id]
+                : previous.filter(item => item !== id)
         )
     }
 
@@ -88,53 +40,96 @@ export default function StoryThemeSection() {
                 title="نوع القصة وعالمها والقيم التربوية"
                 description="مغامرة، فضاء، حيوانات، أو مدرسة؛ والقيم المراد تعزيزها مثل الشجاعة والصدق"
             >
-                <div className="space-y-6">
 
-                    {/* Story worlds */}
-                    <fieldset className="min-w-0">
+                {status === 'loading' && (
+                    <p
+                        role="status"
+                        className="py-6 text-center font-body text-sm text-primary dark:text-white"
+                    >
+                        جاري تحميل عوالم القصص والقيم التربوية...
+                    </p>
+                )}
 
-                        <legend className="mb-3 font-body text-sm text-primary dark:text-white">
-                            اختر عالم وموضوع المغامرة
-                        </legend>
+                {status === 'error' && (
+                    <div
+                        role="alert"
+                        className="space-y-4 py-6 text-center font-body text-sm text-primary dark:text-white"
+                    >
 
-                        <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
+                        <p>تعذر تحميل خيارات القصة.</p>
 
-                            {storyWorlds.map(world => (
-                                <StoryWorldCard
-                                    key={world.value}
-                                    {...world}
-                                    checked={selectedWorld === world.value}
-                                    onChange={handleWorldChange}
-                                />
-                            ))}
+                        <Button
+                            variant="outline"
+                            onClick={onRetry}
+                        >
+                            إعادة المحاولة
+                        </Button>
 
-                        </div>
+                    </div>
+                )}
 
-                    </fieldset>
+                {status === 'success' && (
+                    <div className="space-y-6">
 
-                    {/* Educational values */}
-                    <fieldset className="min-w-0">
+                        {/* Story worlds */}
+                        <fieldset className="min-w-0">
 
-                        <legend className="mb-3 font-body text-sm text-primary dark:text-white">
-                            القيم التربوية والسلوكية المراد تعزيزها في القصة
-                        </legend>
+                            <legend className="mb-3 font-body text-sm text-primary dark:text-white">
+                                اختر عالم وموضوع المغامرة
+                            </legend>
 
-                        <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+                            <div className="grid grid-cols-1 gap-3 md:grid-cols-2">
 
-                            {educationalValues.map(item => (
-                                <EducationalValueCard
-                                    key={item.value}
-                                    {...item}
-                                    checked={selectedValues.includes(item.value)}
-                                    onChange={handleValueChange}
-                                />
-                            ))}
+                                {storyWorlds.map(world => (
+                                    <StoryWorldCard
+                                        key={world.value}
+                                        {...world}
+                                        checked={selectedWorld === world.value}
+                                        onChange={handleWorldChange}
+                                    />
+                                ))}
 
-                        </div>
+                            </div>
 
-                    </fieldset>
+                            {!storyWorlds.length && (
+                                <p className="text-sm text-primary dark:text-white">
+                                    لا توجد عوالم متاحة حالياً.
+                                </p>
+                            )}
 
-                </div>
+                        </fieldset>
+
+                        {/* Educational values */}
+                        <fieldset className="min-w-0">
+
+                            <legend className="mb-3 font-body text-sm text-primary dark:text-white">
+                                القيم التربوية والسلوكية المراد تعزيزها في القصة
+                            </legend>
+
+                            <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+
+                                {educationalValues.map(item => (
+                                    <EducationalValueCard
+                                        key={item.value}
+                                        {...item}
+                                        checked={selectedValues.includes(item.value)}
+                                        onChange={handleValueChange}
+                                    />
+                                ))}
+
+                            </div>
+
+                            {!educationalValues.length && (
+                                <p className="text-sm text-primary dark:text-white">
+                                    لا توجد قيم تربوية متاحة حالياً.
+                                </p>
+                            )}
+
+                        </fieldset>
+                        {children}
+                    </div>
+                )}
+
             </FormSection>
 
         </div>

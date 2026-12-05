@@ -15,6 +15,8 @@ export default function Select({
                     <option
                         key={option.value}
                         value={option.value}
+                        disabled={option.disabled}
+                        hidden={option.hidden}
                         className="bg-white text-primary dark:bg-[#191C30] dark:text-white"
                     >
                         {option.label}
