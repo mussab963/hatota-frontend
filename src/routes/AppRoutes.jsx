@@ -1,4 +1,6 @@
 import { Routes, Route } from 'react-router'
+import DashboardProfilePage from '../pages/dashboard/profile/DashboardProfilePage'
+import DashboardLoginPage from '../pages/dashboard/login/DashboardLoginPage'
 import WebsiteLayout from '../layouts/website/WebsiteLayout'
 import DashboardLayout from '../layouts/dashboard/DashboardLayout'
 import HomePage from '../pages/website/home/HomePage'
@@ -13,6 +15,7 @@ import LibraryPage from '../pages/website/library/LibraryPage'
 export default function AppRoutes() {
     return (
         <Routes>
+            <Route path="/dashboard/login" element={<DashboardLoginPage />} />
             <Route path="/" element={<WebsiteLayout />}>
                 <Route index element={<HomePage />} />
                 <Route path="create-story" element={<StoryCreationPage />} />
@@ -33,7 +36,7 @@ export default function AppRoutes() {
     />
 
     <Route path="settings" element={<DashboardSettingsPage />} />
-
+    <Route path="profile" element={<DashboardProfilePage />} />
 </Route>
         </Routes>
     )

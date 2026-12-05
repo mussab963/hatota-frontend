@@ -1,4 +1,5 @@
-import { NavLink } from 'react-router'
+import { NavLink, Link } from 'react-router'
+import logo from '../../assets/images/logo.svg'
 
 import {
     LayoutDashboard,
@@ -60,7 +61,26 @@ export default function DashboardSidebar({
                 ${isOpen ? 'visible translate-x-0' : 'invisible translate-x-full'}
             `}
         >
-            <div className={`flex shrink-0 items-center justify-end ${alignmentClass}`}>
+            <div
+                className={`flex shrink-0 items-center justify-between gap-3 ${
+                    isCollapsed ? 'lg:flex-col' : ''
+                }`}
+            >
+                <Link
+                    to="/dashboard"
+                    onClick={onClose}
+                    aria-label="حدوتة - النظرة العامة"
+                    className="flex min-w-0 items-center justify-center rounded-lg focus-visible:outline-2 focus-visible:outline-secondary"
+                >
+                    <img
+                        src={logo}
+                        alt="حدوتة"
+                        className={`h-12 w-28 object-contain ${
+                            isCollapsed ? 'lg:h-10 lg:w-10' : ''
+                        }`}
+                    />
+                </Link>
+
                 <button
                     type="button"
                     onClick={onClose}
@@ -89,6 +109,7 @@ export default function DashboardSidebar({
             >
                 <div className="flex items-center gap-2">
                     <CircleCheck size={18} className="shrink-0 text-orange" />
+
                     <span className={`whitespace-nowrap ${labelClass}`}>
                         نسخة النظام v2.4
                     </span>
@@ -144,7 +165,9 @@ export default function DashboardSidebar({
 
             <div
                 title="د. كرم العتيبي — مدير النظام"
-                className={`mt-auto flex items-center gap-3 rounded-xl bg-white p-3 text-primary dark:bg-white/10 dark:text-white ${isCollapsed ? 'lg:justify-center lg:p-1' : ''}`}
+                className={`mt-auto flex items-center gap-3 rounded-xl bg-white p-3 text-primary dark:bg-white/10 dark:text-white ${
+                    isCollapsed ? 'lg:justify-center lg:p-1' : ''
+                }`}
             >
                 <div className="flex size-10 shrink-0 items-center justify-center rounded-full bg-orange/20 text-orange">
                     <UserRound size={20} />

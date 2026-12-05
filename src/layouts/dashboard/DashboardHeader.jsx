@@ -1,4 +1,14 @@
-import { Bell, CalendarDays, UserRound, Menu } from 'lucide-react'
+import { useState } from 'react'
+import { Link } from 'react-router'
+import {
+    Bell,
+    CalendarDays,
+    UserRound,
+    Menu,
+    ChevronDown,
+    LogOut,
+} from 'lucide-react'
+
 import ThemeToggle from '../../components/atoms/ThemeToggle'
 
 const iconButtonClass = `
@@ -9,7 +19,17 @@ const iconButtonClass = `
     focus-visible:outline-gold
 `
 
+const dropdownItemClass = `
+    flex w-full items-center gap-3 rounded-lg px-3 py-3
+    text-sm transition-colors hover:bg-primary/5
+    dark:hover:bg-white/10
+`
+
 export default function DashboardHeader({ onMenuClick, isSidebarOpen }) {
+    const [isProfileOpen, setIsProfileOpen] = useState(false)
+
+    const closeProfile = () => setIsProfileOpen(false)
+
     return (
         <header className="flex h-20 w-full items-center justify-between gap-4 border-b border-primary/10 bg-white px-4 dark:border-white/10 dark:bg-[#191C30] sm:px-6">
 
@@ -47,15 +67,83 @@ export default function DashboardHeader({ onMenuClick, isSidebarOpen }) {
                     <Bell size={18} />
                 </button>
 
-                <div className="flex items-center gap-2">
-                    <div className="flex size-9 shrink-0 items-center justify-center rounded-full bg-primary text-white">
-                        <UserRound size={18} />
-                    </div>
+                <div
+                    className="relative"
+                    onKeyDown={event => {
+                        if (event.key === 'Escape') closeProfile()
+                    }}
+                >
+                    <button
+                        type="button"
+                        onClick={() => setIsProfileOpen(prev => !prev)}
+                        aria-label="قائمة الحساب"
+                        aria-expanded={isProfileOpen}
+                        aria-controls="profile-dropdown"
+                        className="flex cursor-pointer items-center gap-2 rounded-xl focus-visible:outline-2 focus-visible:outline-gold"
+                    >
+                        <span className="flex size-9 shrink-0 items-center justify-center rounded-full bg-primary text-white">
+                            <UserRound size={18} />
+                        </span>
 
-                    <div className="hidden sm:block">
-                        <p className="text-sm">د. كرم العتيبي</p>
-                        <p className="text-xs opacity-60">مدير النظام</p>
-                    </div>
+                        <span className="hidden text-start sm:block">
+                            <span className="block text-sm">
+                                د. كرم العتيبي
+                            </span>
+                            <span className="block text-xs opacity-60">
+                                مدير النظام
+                            </span>
+                        </span>
+
+                        <ChevronDown
+                            size={14}
+                            className={`transition-transform ${
+                                isProfileOpen ? 'rotate-180' : ''
+                            }`}
+                        />
+                    </button>
+
+                    {isProfileOpen && (
+                        <>
+                            <div
+                                aria-hidden="true"
+                                onClick={closeProfile}
+                                className="fixed inset-0 z-30"
+                            />
+
+                            <div
+                                id="profile-dropdown"
+                                className="absolute end-0 top-full z-40 mt-3 w-56 rounded-2xl border border-primary/10 bg-white p-2 shadow-xl dark:border-white/10 dark:bg-[#24283F]"
+                            >
+                                <div className="border-b border-primary/10 px-3 py-3 dark:border-white/10">
+                                    <p className="text-sm font-bold">
+                                        د. كرم العتيبي
+                                    </p>
+                                    <p className="mt-1 text-xs opacity-60">
+                                        مدير النظام
+                                    </p>
+                                </div>
+
+                                <Link
+                                    to="/dashboard/profile"
+                                    onClick={closeProfile}
+                                    className={dropdownItemClass}
+                                >
+                                    <UserRound size={18} />
+                                    الملف الشخصي
+                                </Link>
+
+                                <button
+                                    type="button"
+                                    disabled
+                                    title="متاح بعد ربط المصادقة"
+                                    className={`${dropdownItemClass} cursor-not-allowed text-red-500 opacity-50`}
+                                >
+                                    <LogOut size={18} />
+                                    تسجيل الخروج
+                                </button>
+                            </div>
+                        </>
+                    )}
                 </div>
             </div>
         </header>
