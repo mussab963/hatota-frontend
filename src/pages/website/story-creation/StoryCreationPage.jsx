@@ -1,16 +1,12 @@
 import { useEffect, useState } from 'react'
-
 import { useAuth } from '../../../hooks/useAuth'
-
 import StoryCreationHeader from './sections/StoryCreationHeader'
 import ChildDetailsSection from './sections/ChildDetailsSection'
 import StoryThemeSection from './sections/StoryThemeSection'
 import StoryAudioSection from './sections/StoryAudioSection'
 import StoryCoverSection from './sections/StoryCoverSection'
 import StoryReviewSection from './sections/StoryReviewSection'
-
 import StoryTemplateFields from './components/StoryTemplateFields'
-
 import {
     getCategories,
     getTemplates,
@@ -18,29 +14,23 @@ import {
     getMusic,
     getArtStyles,
 } from '../../../services/catalogService'
-
 import {
     previewStoryRequest,
     createStoryRequest,
 } from '../../../services/storyRequestService'
-
 import StoryGenerationSection from './sections/StoryGenerationSection'
 import { mapStoryCategories } from './data/storyThemeOptions'
-
 import {
     mapNarrators,
     mapMusicOptions,
     durations,
 } from './data/storyAudioOptions'
-
 import {
     mapArtStyles,
     colors,
     hairOptions,
     accessoryOptions,
 } from './data/storyCoverOptions'
-
-import { plans } from './data/storyPlanOptions'
 
 const initialChildDetails = {
     childId: null,
@@ -98,7 +88,6 @@ export default function StoryCreationPage() {
     const [selectedNarrator, setSelectedNarrator] = useState('')
     const [selectedMusic, setSelectedMusic] = useState('none')
     const [selectedDuration, setSelectedDuration] = useState('')
-
     const [audioCatalog, setAudioCatalog] = useState({
         status: 'loading',
         narrators: [],
@@ -106,15 +95,12 @@ export default function StoryCreationPage() {
     })
 
     const [audioRetry, setAudioRetry] = useState(0)
-
     const [coverDetails, setCoverDetails] = useState(initialCoverDetails)
-
     const [coverCatalog, setCoverCatalog] = useState({
         status: 'loading',
         data: [],
     })
     const [coverRetry, setCoverRetry] = useState(0)
-    const [selectedPlan, setSelectedPlan] = useState('single')
     const [preview, setPreview] = useState({
         status: 'idle',
         error: '',
@@ -242,11 +228,6 @@ export default function StoryCreationPage() {
     const narrators = mapNarrators(audioCatalog.narrators)
     const musicOptions = mapMusicOptions(audioCatalog.music)
     const artStyles = mapArtStyles(coverCatalog.data)
-
-    const currentPlan = plans.find(
-        plan => plan.value === selectedPlan
-    )
-
     const age = Number(childDetails.childAge)
 
     // Filter templates by story world, language and child age
@@ -320,8 +301,6 @@ export default function StoryCreationPage() {
                 style => style.value === coverDetails.artStyle
             )
         ) && 'نمط الرسم',
-
-        !currentPlan && 'الباقة',
     ].filter(Boolean)
 
     const isComplete = missingFields.length === 0
@@ -572,8 +551,6 @@ export default function StoryCreationPage() {
 
             <StoryReviewSection
                 summary={summary}
-                selectedPlan={selectedPlan}
-                setSelectedPlan={setSelectedPlan}
                 missingFields={missingFields}
                 onConfirm={handleConfirmStory}
                 previewStatus={previewStatus}

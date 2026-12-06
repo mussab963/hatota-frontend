@@ -1,12 +1,13 @@
-
 import { useState } from "react";
 import { BookOpen } from "lucide-react";
-
+import Button from '../../../../components/atoms/Button'
 import LibraryFilters from "../components/LibraryFilters";
 import LibraryStoryCard from "../components/LibraryStoryCard";
 
 export default function LibraryStoriesSection({
-    stories,
+    stories = [],
+    status = 'success',
+    onRetry,
     onShowQR,
     onShare,
     onResume,
@@ -15,7 +16,54 @@ export default function LibraryStoriesSection({
     const [searchQuery, setSearchQuery] = useState("");
     const [sortOrder, setSortOrder] = useState("newest");
     const [viewMode, setViewMode] = useState("grid");
+    // Handle loading, error and empty library states
+    if (status !== 'success' || stories.length === 0) {
+        const isLoading = status === 'loading'
+        const isError = status === 'error'
 
+        return (
+            <section
+                aria-busy={isLoading}
+                className="flex min-h-64 flex-col items-center justify-center gap-4 rounded-2xl border border-dashed border-primary/15 bg-white p-8 text-center font-body dark:border-white/10 dark:bg-[#22263D]"
+            >
+                <BookOpen
+                    size={42}
+                    className="text-primary/50 dark:text-secondary/50"
+                />
+
+                <h3
+                    role={isError ? 'alert' : 'status'}
+                    className="font-display text-xl text-primary dark:text-secondary"
+                >
+                    {isLoading
+                        ? 'جاري تحميل حكاياتك...'
+                        : isError
+                            ? 'تعذر تحميل القصص'
+                            : 'مكتبتك بانتظار أول حكاية'}
+                </h3>
+
+                {!isLoading && (
+                    <p className="text-sm leading-7 text-slate-500 dark:text-slate-400">
+                        {isError
+                            ? 'يرجى المحاولة مرة أخرى.'
+                            : 'اصنع لطفلك قصة مميزة وابدأ رحلة مليئة بالخيال والمغامرات.'}
+                    </p>
+                )}
+
+                {isError && (
+                    <Button onClick={onRetry}>
+                        إعادة المحاولة
+                    </Button>
+                )}
+
+                {status === 'success' && (
+                    <Button to="/create-story">
+                        اصنع أول حكاية
+                    </Button>
+                )}
+            </section>
+        )
+    }
     // Generate child filters dynamically
     const childrenNames = [
         ...new Set(stories.map((story) => story.childName)),
@@ -45,10 +93,10 @@ export default function LibraryStoriesSection({
         },
 
         {
-            id: "draft",
-            label: "مسودة",
+            id: "in_production",
+            label: "قيد الإنتاج",
             count: stories.filter(
-                (story) => story.status === "draft"
+                (story) => story.status !== "completed"
             ).length,
         },
     ];
@@ -64,6 +112,9 @@ export default function LibraryStoriesSection({
                 return activeFilter === `child:${story.childName}`;
             }
 
+            if (activeFilter === "in_production") {
+                return story.status !== "completed";
+            }
             return story.status === activeFilter;
         })
         .filter((story) => {
@@ -110,8 +161,8 @@ export default function LibraryStoriesSection({
             {visibleStories.length > 0 ? (
                 <div
                     className={`grid gap-5 ${viewMode === "grid"
-                            ? "grid-cols-1 sm:grid-cols-2 lg:grid-cols-3"
-                            : "grid-cols-1"
+                        ? "grid-cols-1 sm:grid-cols-2 lg:grid-cols-3"
+                        : "grid-cols-1"
                         }`}
                 >
                     {visibleStories.map((story) => (

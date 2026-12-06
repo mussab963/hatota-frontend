@@ -1,4 +1,3 @@
-import { Link } from "react-router";
 import { Play, QrCode, Share2, ArrowLeft } from "lucide-react";
 
 export default function LibraryStoryActions({
@@ -30,14 +29,17 @@ export default function LibraryStoryActions({
     return (
         <div className="flex items-center gap-2">
             {/* Listen button */}
-            <Link
-                to={`/library/${story.id}`}
-                className="flex flex-1 items-center justify-center gap-2 rounded-full bg-primary px-4 py-2.5 text-sm text-white transition-colors duration-300 hover:bg-primary/85 dark:bg-secondary dark:text-primary dark:hover:bg-gold"
+            <button
+                type="button"
+                disabled
+                className="flex flex-1 cursor-not-allowed items-center justify-center gap-2 rounded-full bg-primary/10 px-4 py-2.5 text-xs text-primary dark:bg-white/10 dark:text-secondary"
             >
                 <Play size={16} />
 
-                استمع الآن
-            </Link>
+                {story.playable
+                    ? 'الفيديو غير متاح حالياً'
+                    : 'القصة قيد الإنتاج'}
+            </button>
 
             {/* QR button */}
             <button

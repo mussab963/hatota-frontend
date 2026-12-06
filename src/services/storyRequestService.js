@@ -30,7 +30,3 @@ export function createStoryRequest(accessToken, payload) {
 export function getStoryRequest(accessToken, id, options) {
   return request("GET", `/requests/${id}`, accessToken, undefined, options);
 }
-
-export function getCreditsBalance(accessToken, options) {
-  return request("GET", "/credits/balance", accessToken, undefined, options);
-}

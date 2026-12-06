@@ -44,12 +44,21 @@ export default function Navbar() {
                 </button>
             </div>
 
-            {isOpen && (
-                <div className="mt-4 space-y-4 border-t border-primary/10 pt-4 dark:border-white/10 lg:hidden">
-                    <NavLinks onNavigate={closeMenu} />
-                    <NavbarActions onNavigate={closeMenu} />
+            {/* Animated mobile menu */}
+            <div
+                inert={!isOpen}
+                className={`grid transition-all duration-300 ease-in-out motion-reduce:transition-none lg:hidden ${isOpen
+                        ? 'grid-rows-[1fr] opacity-100'
+                        : 'grid-rows-[0fr] opacity-0'
+                    }`}
+            >
+                <div className="min-h-0 overflow-hidden">
+                    <div className="mt-4 space-y-4 border-t border-primary/10 pt-4 dark:border-white/10">
+                        <NavLinks onNavigate={closeMenu} />
+                        <NavbarActions onNavigate={closeMenu} />
+                    </div>
                 </div>
-            )}
+            </div>
         </nav>
         </header>
     )
