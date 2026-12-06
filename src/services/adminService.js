@@ -74,3 +74,53 @@ export async function createAdminAnnouncement(accessToken, announcement) {
 
     return response.data.data
 }
+export function getAdminStories(
+    accessToken,
+    params,
+    { signal } = {}
+) {
+    return getAdminResponse(
+        '/admin/stories',
+        accessToken,
+        { params, signal }
+    )
+}
+
+export async function getAdminStory(
+    accessToken,
+    id,
+    { signal } = {}
+) {
+    const response = await getAdminResponse(
+        `/admin/stories/${id}`,
+        accessToken,
+        { signal }
+    )
+
+    return response.data
+}
+
+export async function updateAdminStoryLink(
+    accessToken,
+    id,
+    enabled
+) {
+    const action = enabled ? 'enable' : 'disable'
+
+    const response = await api.post(
+        `/admin/stories/${id}/link/${action}`,
+        undefined,
+        {
+            headers: {
+                Authorization: `Bearer ${accessToken}`,
+            },
+            timeout,
+        }
+    )
+
+    if (response.data?.success !== true) {
+        throw new Error('تعذر تحديث حالة الرابط.')
+    }
+
+    return response.data.data
+}
