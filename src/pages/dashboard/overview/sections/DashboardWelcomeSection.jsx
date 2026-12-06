@@ -1,17 +1,31 @@
+import { useState } from 'react'
 import { CalendarDays, ChevronDown, Megaphone } from 'lucide-react'
 import { useSearchParams } from 'react-router'
+
+import { useAuth } from '../../../../hooks/useAuth'
 import { periodOptions, getValidPeriod } from '../data/analyticsData'
+import AnnouncementModal from '../components/AnnouncementModal'
 
 export default function DashboardWelcomeSection() {
+  const { user } = useAuth()
+  const [isAnnouncementOpen, setIsAnnouncementOpen] = useState(false)
+
   const [searchParams, setSearchParams] = useSearchParams()
   const period = getValidPeriod(searchParams.get('period'))
 
-  const handlePeriodChange = event => {
+  const displayName = user?.name?.trim() || 'مدير النظام'
+
+  function handlePeriodChange(event) {
+    const value = event.target.value
+
     setSearchParams(previous => {
       const params = new URLSearchParams(previous)
-      params.set('period', event.target.value)
+      params.set('period', value)
       return params
-    }, { replace: true, preventScrollReset: true })
+    }, {
+      replace: true,
+      preventScrollReset: true,
+    })
   }
 
   return (
@@ -30,8 +44,11 @@ export default function DashboardWelcomeSection() {
           </span>
         </div>
 
-        <h1 id="dashboard-welcome-title" className="font-display text-xl sm:text-2xl">
-          مرحباً بك د. كرم العتيبي
+        <h1
+          id="dashboard-welcome-title"
+          className="font-display text-xl sm:text-2xl"
+        >
+          مرحباً بك، {displayName}
         </h1>
 
         <p className="text-sm leading-relaxed opacity-60">
@@ -51,10 +68,16 @@ export default function DashboardWelcomeSection() {
             value={period}
             onChange={handlePeriodChange}
             aria-label="الفترة الزمنية"
-            className="min-h-11 cursor-pointer appearance-none rounded-full bg-primary ps-11 pe-10 text-sm transition-colors hover:bg-primary/90 dark:bg-secondary dark:hover:bg-secondary/80"
+            className="min-h-11 cursor-pointer appearance-none rounded-full
+              bg-primary ps-11 pe-10 text-sm transition-colors
+              hover:bg-primary/90 dark:bg-secondary dark:hover:bg-secondary/80"
           >
             {periodOptions.map(({ value, fullLabel }) => (
-              <option key={value} value={value} className="bg-white text-primary">
+              <option
+                key={value}
+                value={value}
+                className="bg-white text-primary"
+              >
                 {fullLabel}
               </option>
             ))}
@@ -69,12 +92,22 @@ export default function DashboardWelcomeSection() {
 
         <button
           type="button"
-          className="flex min-h-11 items-center justify-center gap-2 rounded-full bg-secondary px-4 text-sm text-primary transition-colors hover:bg-secondary/80"
+          onClick={() => setIsAnnouncementOpen(true)}
+          aria-haspopup="dialog"
+          className="flex min-h-11 cursor-pointer items-center
+            justify-center gap-2 rounded-full bg-secondary px-4
+            text-sm text-primary transition-colors hover:bg-secondary/80"
         >
           <Megaphone size={16} aria-hidden="true" />
           إنشاء إعلان عام
         </button>
       </div>
+
+      {isAnnouncementOpen && (
+        <AnnouncementModal
+          onClose={() => setIsAnnouncementOpen(false)}
+        />
+      )}
     </section>
   )
 }

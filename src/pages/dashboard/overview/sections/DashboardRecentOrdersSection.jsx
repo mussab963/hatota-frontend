@@ -1,100 +1,121 @@
-import { useState, useRef } from 'react'
-import { X } from 'lucide-react'
+import { useState, useEffect, useRef } from 'react'
+import { X, LoaderCircle } from 'lucide-react'
+
+import { useAuth } from '../../../../hooks/useAuth'
+import { getAdminStoryRequests } from '../../../../services/adminService'
 
 import RecentOrdersFilters from '../components/RecentOrdersFilters'
 import RecentOrdersTable from '../components/RecentOrdersTable'
 import RecentOrdersPagination from '../components/RecentOrdersPagination'
 
 import {
-    recentOrders,
     orderStatuses,
     ORDERS_PER_PAGE,
 } from '../data/recentOrdersData'
 
-const filterCounts = recentOrders.reduce(
-    (counts, order) => {
-        counts[order.type] = (counts[order.type] ?? 0) + 1
-        return counts
-    },
-    { all: recentOrders.length }
-)
-
-function normalizeText(value) {
-    return String(value ?? '')
-        .trim()
-        .toLowerCase()
-}
-
 export default function DashboardRecentOrdersSection() {
+    const { getAccessToken } = useAuth()
+
     const [searchQuery, setSearchQuery] = useState('')
     const [activeFilter, setActiveFilter] = useState('all')
     const [currentPage, setCurrentPage] = useState(1)
     const [selectedOrder, setSelectedOrder] = useState(null)
+    const [result, setResult] = useState(null)
+    const [retryCount, setRetryCount] = useState(0)
 
     const dialogRef = useRef(null)
 
-    const normalizedQuery = normalizeText(searchQuery)
+    const requestKey = JSON.stringify([
+        searchQuery,
+        activeFilter,
+        currentPage,
+        retryCount,
+    ])
 
-    const filteredOrders = recentOrders.filter((order) => {
-        const matchesFilter =
-            activeFilter === 'all' ||
-            order.type === activeFilter
+    const loading = result?.key !== requestKey
+    const error = loading ? '' : result?.error
+    const orders = loading ? [] : result?.data ?? []
+    const meta = loading ? null : result?.meta
 
-        const searchableFields = [
-            order.id,
-            `#${order.id}`,
-            order.customer,
-            order.customerDetails,
-            order.product,
-            order.narrator,
-        ]
+    useEffect(() => {
+        const controller = new AbortController()
 
-        const matchesSearch = searchableFields.some((field) =>
-            normalizeText(field).includes(normalizedQuery)
-        )
+        async function fetchOrders() {
+            try {
+                const token = await getAccessToken()
 
-        return matchesFilter && matchesSearch
-    })
+                const response = await getAdminStoryRequests(
+                    token,
+                    {
+                        page: currentPage,
+                        limit: ORDERS_PER_PAGE,
+                        search: searchQuery.trim() || undefined,
+                        type: activeFilter === 'all'
+                            ? undefined
+                            : activeFilter,
+                    },
+                    { signal: controller.signal }
+                )
 
-    const totalPages = Math.ceil(
-        filteredOrders.length / ORDERS_PER_PAGE
-    )
+                if (!controller.signal.aborted) {
+                    setResult({
+                        key: requestKey,
+                        data: response.data,
+                        meta: response.meta,
+                        error: '',
+                    })
+                }
+            } catch {
+                if (!controller.signal.aborted) {
+                    setResult({
+                        key: requestKey,
+                        data: [],
+                        meta: null,
+                        error: 'تعذر تحميل طلبات القصص.',
+                    })
+                }
+            }
+        }
 
-    const startIndex =
-        (currentPage - 1) * ORDERS_PER_PAGE
+        const timer = setTimeout(fetchOrders, 300)
 
-    const visibleOrders = filteredOrders.slice(
-        startIndex,
-        startIndex + ORDERS_PER_PAGE
-    )
+        return () => {
+            clearTimeout(timer)
+            controller.abort()
+        }
+    }, [
+        getAccessToken,
+        searchQuery,
+        activeFilter,
+        currentPage,
+        requestKey,
+    ])
 
-    const handleSearchChange = (value) => {
+    function handleSearchChange(value) {
         setSearchQuery(value)
         setCurrentPage(1)
     }
 
-    const handleFilterChange = (value) => {
+    function handleFilterChange(value) {
         setActiveFilter(value)
         setCurrentPage(1)
     }
 
-    const handleViewOrder = (order) => {
+    function handleViewOrder(order) {
         setSelectedOrder(order)
         dialogRef.current?.showModal()
-    }
-
-    const handleCloseOrder = () => {
-        dialogRef.current?.close()
     }
 
     return (
         <section
             aria-labelledby="recent-orders-title"
+            aria-busy={loading}
             className="@container flex min-w-0 flex-col gap-6
                 rounded-2xl bg-white p-5 text-primary
                 sm:p-6 dark:bg-white/5 dark:text-white"
         >
             {/* Section Header */}
+
             <div className="flex flex-col gap-5
                 @min-[900px]:flex-row
                 @min-[900px]:items-center
@@ -105,14 +126,12 @@ export default function DashboardRecentOrdersSection() {
                         id="recent-orders-title"
                         className="font-display text-xl"
                     >
-                        أحدث طلبات القصص واشتراكات المدارس
+                        أحدث طلبات القصص
                     </h2>
 
-                    <p className="mt-2 text-xs leading-relaxed
-                        text-primary/60 dark:text-white/60"
-                    >
-                        متابعة فورية للطلبات والاشتراكات
-                        وحالات الصوت ورموز QR.
+                    <p className="mt-2 text-xs leading-relaxed opacity-60">
+                        متابعة طلبات القصص العائلية والمدرسية
+                        ومراحل تجهيزها.
                     </p>
                 </div>
 
@@ -121,27 +140,59 @@ export default function DashboardRecentOrdersSection() {
                     onSearchChange={handleSearchChange}
                     activeFilter={activeFilter}
                     onFilterChange={handleFilterChange}
-                    filterCounts={filterCounts}
                 />
-
             </div>
 
-            {/* Orders Table */}
-            <RecentOrdersTable
-                orders={visibleOrders}
-                onViewOrder={handleViewOrder}
-            />
+            {/* Loading / Error / Table */}
 
-            {/* Pagination */}
-            <RecentOrdersPagination
-                currentPage={currentPage}
-                totalPages={totalPages}
-                totalItems={filteredOrders.length}
-                pageSize={ORDERS_PER_PAGE}
-                onPageChange={setCurrentPage}
-            />
+            {loading ? (
+                <div
+                    role="status"
+                    className="flex items-center justify-center gap-2 py-12 text-sm opacity-60"
+                >
+                    <LoaderCircle
+                        size={18}
+                        className="animate-spin"
+                    />
+
+                    جارٍ تحميل الطلبات...
+                </div>
+            ) : error ? (
+                <div
+                    role="alert"
+                    className="flex flex-wrap items-center justify-between
+                        gap-3 rounded-xl bg-red-500/10 p-4
+                        text-sm text-red-600 dark:text-red-400"
+                >
+                    <span>{error}</span>
+
+                    <button
+                        type="button"
+                        onClick={() => setRetryCount(count => count + 1)}
+                        className="cursor-pointer font-bold underline"
+                    >
+                        إعادة المحاولة
+                    </button>
+                </div>
+            ) : (
+                <>
+                    <RecentOrdersTable
+                        orders={orders}
+                        onViewOrder={handleViewOrder}
+                    />
+
+                    <RecentOrdersPagination
+                        currentPage={meta?.page ?? currentPage}
+                        totalPages={meta?.totalPages ?? 1}
+                        totalItems={meta?.total ?? 0}
+                        pageSize={meta?.limit ?? ORDERS_PER_PAGE}
+                        onPageChange={setCurrentPage}
+                    />
+                </>
+            )}
 
             {/* Order Details */}
+
             <dialog
                 ref={dialogRef}
                 onClose={() => setSelectedOrder(null)}
@@ -154,9 +205,7 @@ export default function DashboardRecentOrdersSection() {
             >
                 {selectedOrder && (
                     <div className="flex flex-col gap-6">
-
                         <div className="flex items-center justify-between gap-4">
-
                             <h3
                                 id="order-details-title"
                                 className="font-display text-lg"
@@ -166,7 +215,7 @@ export default function DashboardRecentOrdersSection() {
 
                             <button
                                 type="button"
-                                onClick={handleCloseOrder}
+                                onClick={() => dialogRef.current?.close()}
                                 aria-label="إغلاق تفاصيل الطلب"
                                 className="flex size-9 cursor-pointer
                                     items-center justify-center rounded-full
@@ -176,7 +225,6 @@ export default function DashboardRecentOrdersSection() {
                             >
                                 <X size={20} />
                             </button>
-
                         </div>
 
                         <dl className="flex flex-col divide-y
@@ -185,14 +233,14 @@ export default function DashboardRecentOrdersSection() {
                             {[
                                 {
                                     label: 'رقم الطلب',
-                                    value: `#${selectedOrder.id}`,
+                                    value: selectedOrder.id,
                                 },
                                 {
                                     label: 'العميل / المدرسة',
                                     value: selectedOrder.customer,
                                 },
                                 {
-                                    label: 'الحكاية أو الباقة',
+                                    label: 'اسم الحكاية',
                                     value: selectedOrder.product,
                                 },
                                 {
@@ -218,16 +266,14 @@ export default function DashboardRecentOrdersSection() {
                                     </dt>
 
                                     <dd>
-                                        <bdi>{value}</bdi>
+                                        <bdi>{value ?? '—'}</bdi>
                                     </dd>
                                 </div>
                             ))}
                         </dl>
-
                     </div>
                 )}
             </dialog>
-
         </section>
     )
 }

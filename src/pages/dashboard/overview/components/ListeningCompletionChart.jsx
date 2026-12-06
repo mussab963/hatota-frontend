@@ -1,13 +1,14 @@
 import { useId } from 'react'
-import {
-  PieChart,
-  Pie,
-  ResponsiveContainer,
-} from 'recharts'
+import { PieChart, Pie, ResponsiveContainer } from 'recharts'
 
 export default function ListeningCompletionChart({ value }) {
   const gradientId = useId()
-  const percentage = Math.min(100, Math.max(0, value))
+
+  const hasData = typeof value === 'number' && Number.isFinite(value)
+
+  const percentage = hasData
+    ? Math.min(100, Math.max(0, value))
+    : 0
 
   const data = [
     {
@@ -26,7 +27,11 @@ export default function ListeningCompletionChart({ value }) {
     <div className="flex min-w-0 flex-col items-center gap-4">
       <div
         role="img"
-        aria-label={`معدل إتمام الاستماع ${percentage}%`}
+        aria-label={
+          hasData
+            ? `معدل إتمام الاستماع ${percentage}%`
+            : 'معدل إتمام الاستماع غير متاح'
+        }
         className="relative aspect-square w-full max-w-[220px]"
       >
         <ResponsiveContainer width="100%" height="100%">
@@ -61,7 +66,6 @@ export default function ListeningCompletionChart({ value }) {
               endAngle={-270}
               stroke="none"
               isAnimationActive="auto"
-              animationBegin={0}
               animationDuration={1000}
               animationEasing="ease-out"
             />
@@ -70,15 +74,14 @@ export default function ListeningCompletionChart({ value }) {
 
         <div
           aria-hidden="true"
-          className="pointer-events-none absolute inset-0
-            flex flex-col items-center justify-center gap-2"
+          className="pointer-events-none absolute inset-0 flex flex-col items-center justify-center gap-2"
         >
           <bdi className="text-3xl font-bold tabular-nums">
-            {percentage}%
+            {hasData ? `${percentage}%` : '—'}
           </bdi>
 
           <span className="text-xs opacity-60">
-            نسبة الإتمام
+            {hasData ? 'نسبة الإتمام' : 'لا توجد بيانات'}
           </span>
         </div>
       </div>

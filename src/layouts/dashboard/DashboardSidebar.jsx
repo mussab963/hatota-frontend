@@ -1,5 +1,6 @@
 import { NavLink, Link } from 'react-router'
 import logo from '../../assets/images/logo.svg'
+import { useAuth } from '../../hooks/useAuth'
 
 import {
     LayoutDashboard,
@@ -41,10 +42,30 @@ export default function DashboardSidebar({
     onClose,
     onCollapse,
 }) {
-    const CollapseIcon = isCollapsed ? PanelRightOpen : PanelRightClose
-    const collapseLabel = isCollapsed ? 'توسيع القائمة' : 'طي القائمة'
+    const { user } = useAuth()
+
+    const CollapseIcon = isCollapsed
+        ? PanelRightOpen
+        : PanelRightClose
+
+    const collapseLabel = isCollapsed
+        ? 'توسيع القائمة'
+        : 'طي القائمة'
+
     const labelClass = isCollapsed ? 'lg:hidden' : ''
-    const alignmentClass = isCollapsed ? 'lg:justify-center lg:px-0' : ''
+
+    const alignmentClass = isCollapsed
+        ? 'lg:justify-center lg:px-0'
+        : ''
+
+    // بيانات المدير من AuthProvider
+    const displayName =
+        user?.name?.trim() || user?.email || 'مدير النظام'
+
+    const roleLabel =
+        user?.role === 'admin'
+            ? 'مدير النظام'
+            : user?.role || 'مستخدم'
 
     return (
         <aside
@@ -61,6 +82,8 @@ export default function DashboardSidebar({
                 ${isOpen ? 'visible translate-x-0' : 'invisible translate-x-full'}
             `}
         >
+
+            {/* Logo and Controls */}
             <div
                 className={`flex shrink-0 items-center justify-between gap-3 ${
                     isCollapsed ? 'lg:flex-col' : ''
@@ -103,12 +126,16 @@ export default function DashboardSidebar({
                 </button>
             </div>
 
+            {/* System Status */}
             <div
                 title="نسخة النظام v2.4 — متصل"
                 className={`flex items-center justify-between gap-2 rounded-full bg-white px-3 py-2 text-xs text-primary ${alignmentClass}`}
             >
                 <div className="flex items-center gap-2">
-                    <CircleCheck size={18} className="shrink-0 text-orange" />
+                    <CircleCheck
+                        size={18}
+                        className="shrink-0 text-orange"
+                    />
 
                     <span className={`whitespace-nowrap ${labelClass}`}>
                         نسخة النظام v2.4
@@ -120,6 +147,7 @@ export default function DashboardSidebar({
                 </span>
             </div>
 
+            {/* Navigation */}
             <nav aria-label="القائمة الرئيسية للوحة التحكم">
                 <ul className="flex flex-col gap-2">
                     {navigationItems.map(({ label, icon: Icon, to, end }) => (
@@ -163,8 +191,9 @@ export default function DashboardSidebar({
                 </ul>
             </nav>
 
+            {/* Admin Profile */}
             <div
-                title="د. كرم العتيبي — مدير النظام"
+                title={`${displayName} — ${roleLabel}`}
                 className={`mt-auto flex items-center gap-3 rounded-xl bg-white p-3 text-primary dark:bg-white/10 dark:text-white ${
                     isCollapsed ? 'lg:justify-center lg:p-1' : ''
                 }`}
@@ -174,10 +203,16 @@ export default function DashboardSidebar({
                 </div>
 
                 <div className={`min-w-0 ${labelClass}`}>
-                    <p className="truncate text-sm">د. كرم العتيبي</p>
-                    <p className="text-xs opacity-60">مدير النظام</p>
+                    <p className="truncate text-sm">
+                        {displayName}
+                    </p>
+
+                    <p className="text-xs opacity-60">
+                        {roleLabel}
+                    </p>
                 </div>
             </div>
+
         </aside>
     )
 }

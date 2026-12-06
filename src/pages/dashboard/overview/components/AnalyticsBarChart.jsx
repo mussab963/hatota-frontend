@@ -15,14 +15,14 @@ import { numberFormatter } from '../data/analyticsData'
 const seriesConfig = [
   {
     key: 'listening',
-    label: 'دقائق الاستماع',
+    label: 'عدد الاستماعات',
     start: 'var(--chart-blue-start)',
     end: 'var(--chart-blue-end)',
     orientation: 'right',
   },
   {
-    key: 'scans',
-    label: 'مسح رموز QR',
+    key: 'stories',
+    label: 'عدد القصص',
     start: 'var(--chart-gold-start)',
     end: 'var(--chart-gold-end)',
     orientation: 'left',
@@ -48,8 +48,18 @@ function formatAxis(value) {
     : value
 }
 
-export default function AnalyticsBarChart({ data }) {
+export default function AnalyticsBarChart({ data = [] }) {
   const chartId = useId()
+
+  if (!data.length) {
+    return (
+      <div className="flex h-64 items-center justify-center rounded-xl bg-primary/5 dark:bg-white/5 sm:h-72">
+        <p role="status" className="text-sm opacity-60">
+          لا توجد بيانات لهذه الفترة الزمنية.
+        </p>
+      </div>
+    )
+  }
 
   return (
     <div className="flex min-w-0 flex-col gap-5">
@@ -117,7 +127,7 @@ export default function AnalyticsBarChart({ data }) {
               contentStyle={tooltipStyle}
               itemStyle={{ color: 'var(--chart-text)' }}
               labelStyle={{ color: 'var(--chart-text)' }}
-              formatter={(value) => numberFormatter.format(value)}
+              formatter={value => numberFormatter.format(value)}
             />
 
             {seriesConfig.map(({ key, label }) => (
@@ -143,8 +153,7 @@ export default function AnalyticsBarChart({ data }) {
         {seriesConfig.map(({ key, label, start, orientation }) => (
           <span
             key={key}
-            className="flex items-center gap-2 text-xs
-              text-primary/70 dark:text-white/70"
+            className="flex items-center gap-2 text-xs text-primary/70 dark:text-white/70"
           >
             <span
               aria-hidden="true"

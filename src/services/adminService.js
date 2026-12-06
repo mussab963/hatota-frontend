@@ -1,0 +1,76 @@
+import api from './api'
+
+const timeout = 30000
+
+async function getAdminResponse(path, accessToken, options = {}) {
+    const response = await api.get(path, {
+        ...options,
+        headers: {
+            Authorization: `Bearer ${accessToken}`,
+        },
+        timeout,
+    })
+
+    if (response.data?.success !== true) {
+        throw new Error('Invalid admin response')
+    }
+
+    return response.data
+}
+
+export async function getAdminStats(accessToken, { signal } = {}) {
+    const response = await getAdminResponse(
+        '/admin/stats',
+        accessToken,
+        { signal }
+    )
+
+    return response.data
+}
+
+export async function getAdminOverview(
+    accessToken,
+    period,
+    { signal } = {}
+) {
+    const response = await getAdminResponse(
+        '/admin/overview',
+        accessToken,
+        {
+            params: { period },
+            signal,
+        }
+    )
+
+    return response.data
+}
+
+export function getAdminStoryRequests(
+    accessToken,
+    params,
+    { signal } = {}
+) {
+    return getAdminResponse(
+        '/admin/story-requests',
+        accessToken,
+        { params, signal }
+    )
+}
+export async function createAdminAnnouncement(accessToken, announcement) {
+    const response = await api.post(
+        '/admin/announcements',
+        announcement,
+        {
+            headers: {
+                Authorization: `Bearer ${accessToken}`,
+            },
+            timeout,
+        }
+    )
+
+    if (response.data?.success !== true) {
+        throw new Error('تعذر نشر الإعلان.')
+    }
+
+    return response.data.data
+}

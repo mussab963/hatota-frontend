@@ -1,5 +1,6 @@
 import { useState } from 'react'
-import { Link } from 'react-router'
+import { Link, useNavigate } from 'react-router'
+
 import {
     Bell,
     CalendarDays,
@@ -10,6 +11,7 @@ import {
 } from 'lucide-react'
 
 import ThemeToggle from '../../components/atoms/ThemeToggle'
+import { useAuth } from '../../hooks/useAuth'
 
 const iconButtonClass = `
     flex size-9 shrink-0 cursor-pointer items-center justify-center
@@ -28,7 +30,32 @@ const dropdownItemClass = `
 export default function DashboardHeader({ onMenuClick, isSidebarOpen }) {
     const [isProfileOpen, setIsProfileOpen] = useState(false)
 
+    const { user, signOut } = useAuth()
+    const navigate = useNavigate()
+
     const closeProfile = () => setIsProfileOpen(false)
+
+    // بيانات المستخدم من API
+    const displayName =
+        user?.name?.trim() || user?.email || 'مدير النظام'
+
+    const roleLabel =
+        user?.role === 'admin'
+            ? 'مدير النظام'
+            : user?.role || 'مستخدم'
+
+    // تسجيل الخروج
+    const handleLogout = async () => {
+        closeProfile()
+
+        try {
+            await signOut()
+        } catch (error) {
+            console.error('Logout failed:', error)
+        } finally {
+            navigate('/dashboard/login', { replace: true })
+        }
+    }
 
     return (
         <header className="flex h-20 w-full items-center justify-between gap-4 border-b border-primary/10 bg-white px-4 dark:border-white/10 dark:bg-[#191C30] sm:px-6">
@@ -57,6 +84,7 @@ export default function DashboardHeader({ onMenuClick, isSidebarOpen }) {
             </div>
 
             <div className="ms-auto flex items-center gap-2 sm:gap-4">
+
                 <ThemeToggle />
 
                 <button
@@ -86,11 +114,12 @@ export default function DashboardHeader({ onMenuClick, isSidebarOpen }) {
                         </span>
 
                         <span className="hidden text-start sm:block">
-                            <span className="block text-sm">
-                                د. كرم العتيبي
+                            <span className="block max-w-40 truncate text-sm">
+                                {displayName}
                             </span>
+
                             <span className="block text-xs opacity-60">
-                                مدير النظام
+                                {roleLabel}
                             </span>
                         </span>
 
@@ -115,12 +144,22 @@ export default function DashboardHeader({ onMenuClick, isSidebarOpen }) {
                                 className="absolute end-0 top-full z-40 mt-3 w-56 rounded-2xl border border-primary/10 bg-white p-2 shadow-xl dark:border-white/10 dark:bg-[#24283F]"
                             >
                                 <div className="border-b border-primary/10 px-3 py-3 dark:border-white/10">
-                                    <p className="text-sm font-bold">
-                                        د. كرم العتيبي
+
+                                    <p className="truncate text-sm font-bold">
+                                        {displayName}
                                     </p>
+
                                     <p className="mt-1 text-xs opacity-60">
-                                        مدير النظام
+                                        {roleLabel}
                                     </p>
+
+                                    <p
+                                        className="mt-1 truncate text-xs opacity-50"
+                                        dir="ltr"
+                                    >
+                                        {user?.email}
+                                    </p>
+
                                 </div>
 
                                 <Link
@@ -134,9 +173,8 @@ export default function DashboardHeader({ onMenuClick, isSidebarOpen }) {
 
                                 <button
                                     type="button"
-                                    disabled
-                                    title="متاح بعد ربط المصادقة"
-                                    className={`${dropdownItemClass} cursor-not-allowed text-red-500 opacity-50`}
+                                    onClick={handleLogout}
+                                    className={`${dropdownItemClass} text-red-500`}
                                 >
                                     <LogOut size={18} />
                                     تسجيل الخروج

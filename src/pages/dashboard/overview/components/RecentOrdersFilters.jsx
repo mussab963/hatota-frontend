@@ -6,14 +6,11 @@ export default function RecentOrdersFilters({
     onSearchChange,
     activeFilter,
     onFilterChange,
-    filterCounts,
 }) {
     return (
         <div className="flex w-full min-w-0 flex-col gap-3 @min-[900px]:w-auto">
 
-            {/* Search */}
             <div className="relative">
-
                 <Search
                     size={17}
                     aria-hidden="true"
@@ -23,10 +20,8 @@ export default function RecentOrdersFilters({
                 <input
                     type="search"
                     value={searchQuery}
-                    onChange={(event) =>
-                        onSearchChange(event.target.value)
-                    }
-                    placeholder="بحث باسم الطفل، المدرسة، أو الطلب..."
+                    onChange={event => onSearchChange(event.target.value)}
+                    placeholder="البحث في طلبات القصص..."
                     aria-label="البحث في الطلبات"
                     className="w-full rounded-xl border border-primary/10
                         bg-primary/5 py-3 pe-3 ps-10 text-xs
@@ -37,10 +32,8 @@ export default function RecentOrdersFilters({
                         dark:placeholder:text-white/40
                         dark:focus:border-secondary/50"
                 />
-
             </div>
 
-            {/* Filters */}
             <div
                 role="group"
                 aria-label="فلترة الطلبات"
@@ -52,25 +45,20 @@ export default function RecentOrdersFilters({
                         type="button"
                         aria-pressed={activeFilter === value}
                         onClick={() => onFilterChange(value)}
-                        className={`
-                            cursor-pointer whitespace-nowrap
+                        className={`cursor-pointer whitespace-nowrap
                             rounded-lg px-3 py-2 text-xs
                             transition-colors duration-200
                             focus-visible:outline-2
-                            focus-visible:outline-gold
-
-                            ${
+                            focus-visible:outline-gold ${
                                 activeFilter === value
                                     ? 'bg-primary text-white'
                                     : 'text-primary/70 hover:bg-primary/10 dark:text-white/70 dark:hover:bg-white/10'
-                            }
-                        `}
+                            }`}
                     >
-                        {label} ({filterCounts[value] ?? 0})
+                        {label}
                     </button>
                 ))}
             </div>
-
         </div>
     )
 }

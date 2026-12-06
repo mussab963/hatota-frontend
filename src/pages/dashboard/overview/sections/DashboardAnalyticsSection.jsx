@@ -1,29 +1,19 @@
-import { useSearchParams } from 'react-router'
-
 import AnalyticsBarChart from '../components/AnalyticsBarChart'
 import ListeningCompletionChart from '../components/ListeningCompletionChart'
 
 import {
-  analyticsData,
   periodOptions,
   numberFormatter,
-  getAnalyticsTotals,
-  getValidPeriod,
 } from '../data/analyticsData'
 
-export default function DashboardAnalyticsSection() {
-const [searchParams, setSearchParams] = useSearchParams()
-const period = getValidPeriod(searchParams.get('period'))
-
-const setPeriod = value => {
-  setSearchParams(previous => {
-    const params = new URLSearchParams(previous)
-    params.set('period', value)
-    return params
-  }, { replace: true, preventScrollReset: true })
-}
-  const { series, completionRate } = analyticsData[period]
-  const totals = getAnalyticsTotals(series)
+export default function DashboardAnalyticsSection({
+  listening,
+  series = [],
+  period,
+  onPeriodChange,
+}) {
+  const formatValue = value =>
+    value == null ? '—' : numberFormatter.format(value)
 
   return (
     <section
@@ -50,8 +40,6 @@ const setPeriod = value => {
         dark:[--chart-text:#cbd5e1]
         dark:[--chart-surface:#191c30]"
     >
-      {/* Header */}
-
       <div className="flex flex-wrap items-center justify-between gap-4">
         <div>
           <h2
@@ -62,7 +50,7 @@ const setPeriod = value => {
           </h2>
 
           <p className="mt-2 text-xs opacity-60">
-            متابعة نشاط الاستماع واستخدام رموز QR
+            متابعة نشاط القصص والاستماع واستخدام رموز QR
             خلال الفترات المختلفة.
           </p>
         </div>
@@ -70,20 +58,19 @@ const setPeriod = value => {
         <div
           role="group"
           aria-label="الفترة الزمنية"
-          className="flex gap-1 rounded-xl bg-primary/5 p-1
-            dark:bg-white/5"
+          className="flex gap-1 rounded-xl bg-primary/5 p-1 dark:bg-white/5"
         >
           {periodOptions.map(({ value, label }) => (
             <button
               key={value}
               type="button"
               aria-pressed={period === value}
-              onClick={() => setPeriod(value)}
+              onClick={() => onPeriodChange(value)}
               className={`cursor-pointer rounded-lg px-4 py-2
                 text-xs transition-colors
                 focus-visible:outline-2 focus-visible:outline-gold ${
                   period === value
-                    ? 'bg-primary text-white'
+                    ? 'bg-primary text-white dark:bg-secondary dark:text-primary'
                     : 'hover:bg-primary/10 dark:hover:bg-white/10'
                 }`}
             >
@@ -93,8 +80,6 @@ const setPeriod = value => {
         </div>
       </div>
 
-      {/* Analytics Charts */}
-
       <div
         className="grid min-w-0 items-center gap-8
           @min-[760px]:grid-cols-[minmax(0,3fr)_minmax(200px,1fr)]"
@@ -103,17 +88,17 @@ const setPeriod = value => {
           <div className="flex flex-wrap gap-8">
             <div>
               <bdi className="text-2xl font-bold tabular-nums">
-                {numberFormatter.format(totals.listening)}
+                {formatValue(listening?.listens)}
               </bdi>
 
               <p className="mt-1 text-xs opacity-60">
-                إجمالي دقائق الاستماع
+                إجمالي الاستماعات
               </p>
             </div>
 
             <div>
               <bdi className="text-2xl font-bold tabular-nums">
-                {numberFormatter.format(totals.scans)}
+                {formatValue(listening?.qrScans)}
               </bdi>
 
               <p className="mt-1 text-xs opacity-60">
@@ -138,14 +123,10 @@ const setPeriod = value => {
         >
           <ListeningCompletionChart
             key={period}
-            value={completionRate}
+            value={listening?.completionRate}
           />
         </div>
       </div>
-
-      <p className="text-xs opacity-60">
-        بيانات تجريبية لأغراض العرض.
-      </p>
     </section>
   )
 }

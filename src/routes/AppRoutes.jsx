@@ -7,6 +7,7 @@ import ScrollReveal from '../components/ScrollReveal'
 
 import ProtectedRoute from './ProtectedRoute'
 import GuestRoute from './GuestRoute'
+import AdminRoute from './AdminRoute'
 
 // Layouts
 const AuthLayout = lazy(() =>
@@ -227,16 +228,46 @@ export default function AppRoutes() {
                 />
 
                 {/* Dashboard routes */}
+      {/* Dashboard routes - Admin Protected */}
+                {/* Dashboard authentication */}
                 <Route
-                    path="/dashboard"
-                    element={<DashboardLayout />}
-                >
-                    <Route index element={<DashboardHomePage />} />
-                    <Route path="stories" element={<DashboardStoriesPage />} />
-                    <Route path="users" element={<DashboardUsersPage />} />
-                    <Route path="subscriptions" element={<DashboardSubscriptionsPage />} />
-                    <Route path="settings" element={<DashboardSettingsPage />} />
-                    <Route path="profile" element={<DashboardProfilePage />} />
+                    path="/dashboard/login"
+                    element={<DashboardLoginPage />}
+                />
+
+                {/* Dashboard routes - Admin Protected */}
+                <Route element={<AdminRoute />}>
+                    <Route
+                        path="/dashboard"
+                        element={<DashboardLayout />}
+                    >
+                        <Route index element={<DashboardHomePage />} />
+
+                        <Route
+                            path="stories"
+                            element={<DashboardStoriesPage />}
+                        />
+
+                        <Route
+                            path="users"
+                            element={<DashboardUsersPage />}
+                        />
+
+                        <Route
+                            path="subscriptions"
+                            element={<DashboardSubscriptionsPage />}
+                        />
+
+                        <Route
+                            path="settings"
+                            element={<DashboardSettingsPage />}
+                        />
+
+                        <Route
+                            path="profile"
+                            element={<DashboardProfilePage />}
+                        />
+                    </Route>
                 </Route>
 
             </Routes>
