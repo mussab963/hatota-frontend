@@ -124,3 +124,24 @@ export async function updateAdminStoryLink(
 
     return response.data.data
 }
+export async function getAdminSettings(accessToken, { signal } = {}) {
+    const response = await getAdminResponse(
+        '/admin/settings',
+        accessToken,
+        { signal }
+    )
+    return response.data
+}
+
+export async function updateAdminSettings(accessToken, settings) {
+    const response = await api.patch('/admin/settings', settings, {
+        headers: { Authorization: `Bearer ${accessToken}` },
+        timeout,
+    })
+
+    if (response.data?.success !== true) {
+        throw new Error('تعذر حفظ الإعدادات.')
+    }
+
+    return response.data.data
+}

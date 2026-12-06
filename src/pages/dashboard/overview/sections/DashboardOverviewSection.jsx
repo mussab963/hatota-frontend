@@ -8,25 +8,38 @@ import DashboardRecentOrdersSection from './DashboardRecentOrdersSection'
 import DashboardPopularWorldsSection from './DashboardPopularWorldsSection'
 
 import useDashboardOverview from '../hooks/useDashboardOverview'
+
 import { getValidPeriod } from '../data/analyticsData'
+import { popularWorlds } from '../data/popularWorldsData'
 
 export default function DashboardOverviewSection() {
     const [searchParams, setSearchParams] = useSearchParams()
+
     const period = getValidPeriod(searchParams.get('period'))
 
-    const { data, loading, error, retry } =
-        useDashboardOverview(period)
+    const {
+        data,
+        loading,
+        error,
+        retry,
+    } = useDashboardOverview(period)
 
     function handlePeriodChange(value) {
         setSearchParams(previous => {
             const params = new URLSearchParams(previous)
+
             params.set('period', getValidPeriod(value))
+
             return params
         }, {
             replace: true,
             preventScrollReset: true,
         })
     }
+
+    const worlds = data?.topThemes?.length
+        ? data.topThemes
+        : popularWorlds
 
     return (
         <>
@@ -41,16 +54,18 @@ export default function DashboardOverviewSection() {
                         size={16}
                         className="animate-spin"
                     />
+
                     جارٍ تحميل بيانات لوحة التحكم...
                 </div>
             )}
 
-            {error ? (
+            {error && (
                 <div
                     role="alert"
-                    className="flex flex-wrap items-center justify-between
-                        gap-3 rounded-xl bg-red-500/10 p-4
-                        text-sm text-red-600 dark:text-red-400"
+                    className="flex flex-wrap items-center
+                        justify-between gap-3 rounded-xl
+                        bg-red-500/10 p-4 text-sm
+                        text-red-600 dark:text-red-400"
                 >
                     <span>{error}</span>
 
@@ -62,29 +77,27 @@ export default function DashboardOverviewSection() {
                         إعادة المحاولة
                     </button>
                 </div>
-            ) : (
-                <>
-                    <DashboardStatsSection
-                        data={data}
-                        loading={loading}
-                    />
-
-                    <DashboardAnalyticsSection
-                        listening={data?.listening}
-                        series={[]}
-                        period={period}
-                        onPeriodChange={handlePeriodChange}
-                    />
-
-                    <DashboardRecentOrdersSection />
-
-                    <DashboardPopularWorldsSection
-                        worlds={[]}
-                        period={period}
-                        loading={loading}
-                    />
-                </>
             )}
+
+            <DashboardStatsSection
+                data={data}
+                loading={loading}
+            />
+
+            <DashboardAnalyticsSection
+                listening={data?.listening}
+                series={data?.series ?? []}
+                period={period}
+                onPeriodChange={handlePeriodChange}
+            />
+
+            <DashboardRecentOrdersSection />
+
+            <DashboardPopularWorldsSection
+                worlds={worlds}
+                period={period}
+                loading={loading}
+            />
         </>
     )
 }

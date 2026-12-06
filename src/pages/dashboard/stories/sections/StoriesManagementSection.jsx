@@ -1,6 +1,5 @@
 import { useState, useEffect, useRef } from 'react'
 import { LoaderCircle } from 'lucide-react'
-
 import { useAuth } from '../../../../hooks/useAuth'
 
 import {
@@ -13,14 +12,36 @@ import StoriesFilters from '../components/StoriesFilters'
 import StoriesTable from '../components/StoriesTable'
 import StoryPreview from '../components/StoryPreview'
 
-import { STORIES_PER_PAGE } from '../data/storiesData'
+import {
+    STORIES_PER_PAGE,
+    demoStories,
+} from '../data/storiesData'
 
-const paginationButtonClass = `
-    cursor-pointer rounded-lg border border-primary/10 px-3 py-2
-    transition-colors hover:bg-primary/5
-    disabled:cursor-not-allowed disabled:opacity-30
-    dark:border-white/10 dark:hover:bg-white/10
-`
+function getDemoPage(search, filter, page) {
+    const query = search.trim().toLowerCase()
+
+    const filtered = demoStories.filter(story =>
+        (filter === 'all' || story.type === filter) &&
+        `${story.title} ${story.childName} ${story.id}`
+            .toLowerCase().includes(query)
+    )
+
+    const total = filtered.length
+    const totalPages = Math.max(1, Math.ceil(total / STORIES_PER_PAGE))
+
+    return {
+        data: filtered.slice(
+            (page - 1) * STORIES_PER_PAGE,
+            page * STORIES_PER_PAGE
+        ),
+        meta: {
+            page,
+            limit: STORIES_PER_PAGE,
+            total,
+            totalPages,
+        },
+    }
+}
 
 export default function StoriesManagementSection() {
     const { getAccessToken } = useAuth()
@@ -28,11 +49,10 @@ export default function StoriesManagementSection() {
     const [searchQuery, setSearchQuery] = useState('')
     const [activeFilter, setActiveFilter] = useState('all')
     const [currentPage, setCurrentPage] = useState(1)
-
     const [selectedStoryId, setSelectedStoryId] = useState(null)
+
     const [result, setResult] = useState(null)
     const [detailResult, setDetailResult] = useState(null)
-
     const [revision, setRevision] = useState(0)
     const [updating, setUpdating] = useState(false)
     const [updateError, setUpdateError] = useState('')
@@ -40,77 +60,82 @@ export default function StoriesManagementSection() {
     const updatingRef = useRef(false)
 
     const requestKey = JSON.stringify([
-        searchQuery,
-        activeFilter,
-        currentPage,
-        revision,
+        searchQuery, activeFilter, currentPage, revision,
     ])
 
     const loading = result?.key !== requestKey
+    const isDemo = !loading && result?.isDemo
     const stories = loading ? [] : result?.data ?? []
     const meta = loading ? null : result?.meta
-    const error = loading ? '' : result?.error
 
-    const detailKey = JSON.stringify([
-        selectedStoryId,
-        revision,
-    ])
+    const detailKey = JSON.stringify([selectedStoryId, revision])
 
     const detailLoading =
         selectedStoryId !== null &&
+        !isDemo &&
         detailResult?.key !== detailKey
 
-    const selectedStory =
-        !detailLoading && selectedStoryId !== null
-            ? detailResult?.data
-            : null
+    const selectedStory = isDemo
+        ? demoStories.find(story => story.id === selectedStoryId)
+        : !detailLoading ? detailResult?.data : null
 
-    const detailError = detailLoading
-        ? ''
-        : detailResult?.error
+    const detailError = detailLoading ? '' : detailResult?.error
 
-    // Fetch stories
+    // تحميل القصص من الباك إند أو استخدام البيانات التجريبية
     useEffect(() => {
         const controller = new AbortController()
 
-        async function fetchStories() {
+        async function loadStories() {
             try {
                 const token = await getAccessToken()
 
-                const response = await getAdminStories(
-                    token,
-                    {
-                        page: currentPage,
-                        limit: STORIES_PER_PAGE,
-                        search: searchQuery.trim() || undefined,
-                        type: activeFilter === 'all'
-                            ? undefined
-                            : activeFilter,
-                    },
-                    { signal: controller.signal }
-                )
+                const response = await getAdminStories(token, {
+                    page: currentPage,
+                    limit: STORIES_PER_PAGE,
+                    search: searchQuery.trim() || undefined,
+                    type: activeFilter === 'all' ? undefined : activeFilter,
+                }, { signal: controller.signal })
 
-                if (!controller.signal.aborted) {
+                if (controller.signal.aborted) return
+
+                const data = Array.isArray(response.data)
+                    ? response.data
+                    : []
+
+                const total = Number(response.meta?.total ?? data.length)
+
+                if (!data.length && !total) {
+                    const demo = getDemoPage(
+                        searchQuery, activeFilter, currentPage
+                    )
+
                     setResult({
                         key: requestKey,
-                        data: response.data,
+                        ...demo,
+                        isDemo: true,
+                        message: 'لا توجد بيانات كافية، يتم عرض بيانات تجريبية.',
+                    })
+                } else {
+                    setResult({
+                        key: requestKey,
+                        data,
                         meta: response.meta,
-                        error: '',
+                        isDemo: false,
                     })
                 }
             } catch {
-                if (!controller.signal.aborted) {
-                    setResult({
-                        key: requestKey,
-                        data: [],
-                        meta: null,
-                        error: 'تعذر تحميل القصص.',
-                    })
-                }
+                if (controller.signal.aborted) return
+
+                setResult({
+                    key: requestKey,
+                    ...getDemoPage(searchQuery, activeFilter, currentPage),
+                    isDemo: true,
+                    message: 'تعذر الاتصال بالباك إند، يتم عرض بيانات تجريبية.',
+                })
             }
         }
 
-        const timer = setTimeout(fetchStories, 300)
+        const timer = setTimeout(loadStories, 300)
 
         return () => {
             clearTimeout(timer)
@@ -118,25 +143,23 @@ export default function StoriesManagementSection() {
         }
     }, [
         getAccessToken,
-        currentPage,
-        activeFilter,
-        searchQuery,
         requestKey,
+        currentPage,
+        searchQuery,
+        activeFilter,
     ])
 
-    // Fetch selected story
+    // تحميل تفاصيل القصة الحقيقية
     useEffect(() => {
-        if (selectedStoryId === null) return
+        if (selectedStoryId === null || isDemo) return
 
         const controller = new AbortController()
 
-        async function fetchDetails() {
+        async function loadDetails() {
             try {
                 const token = await getAccessToken()
-
                 const data = await getAdminStory(
-                    token,
-                    selectedStoryId,
+                    token, selectedStoryId,
                     { signal: controller.signal }
                 )
 
@@ -160,29 +183,14 @@ export default function StoriesManagementSection() {
             }
         }
 
-        fetchDetails()
-
+        loadDetails()
         return () => controller.abort()
-    }, [
-        getAccessToken,
-        selectedStoryId,
-        detailKey,
-    ])
+    }, [getAccessToken, selectedStoryId, detailKey, isDemo])
 
-    function handlePageChange(page) {
-        setCurrentPage(page)
+    function resetPage() {
+        setCurrentPage(1)
         setSelectedStoryId(null)
         setUpdateError('')
-    }
-
-    function handleSearchChange(value) {
-        setSearchQuery(value)
-        handlePageChange(1)
-    }
-
-    function handleFilterChange(value) {
-        setActiveFilter(value)
-        handlePageChange(1)
     }
 
     function handleSelectStory(id) {
@@ -190,14 +198,11 @@ export default function StoriesManagementSection() {
 
         setDetailResult(null)
         setUpdateError('')
-
-        setSelectedStoryId(previous =>
-            previous === id ? null : id
-        )
+        setSelectedStoryId(previous => previous === id ? null : id)
     }
 
     async function handleToggleQr(id, enabled) {
-        if (updatingRef.current) return
+        if (updatingRef.current || isDemo) return
 
         updatingRef.current = true
         setUpdating(true)
@@ -205,10 +210,8 @@ export default function StoriesManagementSection() {
 
         try {
             const token = await getAccessToken()
-
             await updateAdminStoryLink(token, id, enabled)
-
-            setRevision(previous => previous + 1)
+            setRevision(value => value + 1)
         } catch {
             setUpdateError('تعذر تحديث حالة رابط القصة.')
         } finally {
@@ -231,50 +234,27 @@ export default function StoriesManagementSection() {
             <StoriesFilters
                 searchQuery={searchQuery}
                 activeFilter={activeFilter}
-                onSearchChange={handleSearchChange}
-                onFilterChange={handleFilterChange}
+                onSearchChange={value => {
+                    setSearchQuery(value)
+                    resetPage()
+                }}
+                onFilterChange={value => {
+                    setActiveFilter(value)
+                    resetPage()
+                }}
             />
 
-            <div
-                className={`grid min-w-0 items-start gap-5 ${
-                    selectedStoryId !== null
-                        ? '@min-[1000px]:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]'
-                        : 'grid-cols-1'
-                }`}
-            >
+
+            <div className={`grid min-w-0 items-start gap-5 ${
+                selectedStoryId !== null
+                    ? '@min-[1000px]:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]'
+                    : 'grid-cols-1'
+            }`}>
                 <div className="flex min-w-0 flex-col gap-4">
-
                     {loading ? (
-                        <div
-                            role="status"
-                            className="flex items-center justify-center gap-2
-                                rounded-2xl bg-white py-12 text-sm
-                                dark:bg-white/5"
-                        >
-                            <LoaderCircle
-                                size={18}
-                                className="animate-spin"
-                            />
-
+                        <div className="flex items-center justify-center gap-2 rounded-2xl bg-white py-12 text-sm dark:bg-white/5">
+                            <LoaderCircle size={18} className="animate-spin" />
                             جارٍ تحميل القصص...
-                        </div>
-                    ) : error ? (
-                        <div
-                            role="alert"
-                            className="flex flex-wrap items-center
-                                justify-between gap-3 rounded-xl
-                                bg-red-500/10 p-4 text-sm
-                                text-red-600 dark:text-red-400"
-                        >
-                            {error}
-
-                            <button
-                                type="button"
-                                onClick={() => setRevision(value => value + 1)}
-                                className="cursor-pointer font-bold underline"
-                            >
-                                إعادة المحاولة
-                            </button>
                         </div>
                     ) : (
                         <>
@@ -284,42 +264,36 @@ export default function StoriesManagementSection() {
                                 onSelectStory={handleSelectStory}
                             />
 
-                            <div className="flex flex-wrap items-center
-                                justify-between gap-3 rounded-xl bg-white
-                                p-4 text-xs dark:bg-white/5"
-                            >
-                                <p className="opacity-60" aria-live="polite">
-                                    عرض {total === 0
-                                        ? 0
-                                        : (page - 1) * pageSize + 1}
+                            <div className="flex flex-wrap items-center justify-between gap-3 rounded-xl bg-white p-4 text-xs dark:bg-white/5">
+                                <p className="opacity-60">
+                                    عرض {total ? (page - 1) * pageSize + 1 : 0}
                                     {' - '}
                                     {Math.min(page * pageSize, total)}
                                     {' '}من {total} قصة
                                 </p>
 
                                 {totalPages > 1 && (
-                                    <nav
-                                        aria-label="صفحات القصص"
-                                        className="flex items-center gap-2"
-                                    >
+                                    <nav aria-label="صفحات القصص" className="flex items-center gap-2">
                                         <button
-                                            type="button"
                                             disabled={page <= 1}
-                                            onClick={() => handlePageChange(page - 1)}
-                                            className={paginationButtonClass}
+                                            onClick={() => {
+                                                setCurrentPage(page - 1)
+                                                setSelectedStoryId(null)
+                                            }}
+                                            className="rounded-lg border px-3 py-2 disabled:opacity-30"
                                         >
                                             السابق
                                         </button>
 
-                                        <span className="tabular-nums">
-                                            {page} / {totalPages}
-                                        </span>
+                                        <span>{page} / {totalPages}</span>
 
                                         <button
-                                            type="button"
                                             disabled={page >= totalPages}
-                                            onClick={() => handlePageChange(page + 1)}
-                                            className={paginationButtonClass}
+                                            onClick={() => {
+                                                setCurrentPage(page + 1)
+                                                setSelectedStoryId(null)
+                                            }}
+                                            className="rounded-lg border px-3 py-2 disabled:opacity-30"
                                         >
                                             التالي
                                         </button>
@@ -336,6 +310,7 @@ export default function StoriesManagementSection() {
                         loading={detailLoading}
                         updating={updating}
                         error={updateError || detailError}
+                        isDemo={isDemo}
                         onToggleQr={handleToggleQr}
                     />
                 )}
