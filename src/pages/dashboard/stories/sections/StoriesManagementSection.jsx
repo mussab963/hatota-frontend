@@ -12,41 +12,15 @@ import StoriesFilters from '../components/StoriesFilters'
 import StoriesTable from '../components/StoriesTable'
 import StoryPreview from '../components/StoryPreview'
 
-import {
-    STORIES_PER_PAGE,
-    demoStories,
-} from '../data/storiesData'
+import { STORIES_PER_PAGE } from '../data/storiesData'
 
-function getDemoPage(search, filter, page) {
-    const query = search.trim().toLowerCase()
-
-    const filtered = demoStories.filter(story =>
-        (filter === 'all' || story.type === filter) &&
-        `${story.title} ${story.childName} ${story.id}`
-            .toLowerCase().includes(query)
-    )
-
-    const total = filtered.length
-    const totalPages = Math.max(1, Math.ceil(total / STORIES_PER_PAGE))
-
-    return {
-        data: filtered.slice(
-            (page - 1) * STORIES_PER_PAGE,
-            page * STORIES_PER_PAGE
-        ),
-        meta: {
-            page,
-            limit: STORIES_PER_PAGE,
-            total,
-            totalPages,
-        },
-    }
-}
+const CACHE_TIME = 60 * 1000
 
 export default function StoriesManagementSection() {
     const { getAccessToken } = useAuth()
 
     const [searchQuery, setSearchQuery] = useState('')
+    const [submittedSearch, setSubmittedSearch] = useState('')
     const [activeFilter, setActiveFilter] = useState('all')
     const [currentPage, setCurrentPage] = useState(1)
     const [selectedStoryId, setSelectedStoryId] = useState(null)
@@ -57,101 +31,97 @@ export default function StoriesManagementSection() {
     const [updating, setUpdating] = useState(false)
     const [updateError, setUpdateError] = useState('')
 
+    const cache = useRef(new Map())
     const updatingRef = useRef(false)
 
     const requestKey = JSON.stringify([
-        searchQuery, activeFilter, currentPage, revision,
+        submittedSearch,
+        activeFilter,
+        currentPage,
+        revision,
     ])
 
     const loading = result?.key !== requestKey
-    const isDemo = !loading && result?.isDemo
     const stories = loading ? [] : result?.data ?? []
     const meta = loading ? null : result?.meta
+    const error = loading ? '' : result?.error
 
     const detailKey = JSON.stringify([selectedStoryId, revision])
-
     const detailLoading =
-        selectedStoryId !== null &&
-        !isDemo &&
-        detailResult?.key !== detailKey
+        selectedStoryId !== null && detailResult?.key !== detailKey
 
-    const selectedStory = isDemo
-        ? demoStories.find(story => story.id === selectedStoryId)
-        : !detailLoading ? detailResult?.data : null
-
+    const selectedStory = detailLoading ? null : detailResult?.data
     const detailError = detailLoading ? '' : detailResult?.error
 
-    // تحميل القصص من الباك إند أو استخدام البيانات التجريبية
+    // جلب القصص مع استخدام الكاش
     useEffect(() => {
         const controller = new AbortController()
 
         async function loadStories() {
+            const cached = cache.current.get(requestKey)
+
+            if (cached && Date.now() - cached.time < CACHE_TIME) {
+                setResult({ key: requestKey, ...cached })
+                return
+            }
+
+            cache.current.delete(requestKey)
+
             try {
                 const token = await getAccessToken()
 
                 const response = await getAdminStories(token, {
                     page: currentPage,
                     limit: STORIES_PER_PAGE,
-                    search: searchQuery.trim() || undefined,
+                    search: submittedSearch || undefined,
                     type: activeFilter === 'all' ? undefined : activeFilter,
                 }, { signal: controller.signal })
 
                 if (controller.signal.aborted) return
 
-                const data = Array.isArray(response.data)
-                    ? response.data
-                    : []
+                const payload = response.data ?? []
+                const data = Array.isArray(payload)
+                    ? payload
+                    : payload.stories ?? payload.items ?? payload.results ?? []
 
-                const total = Number(response.meta?.total ?? data.length)
+                const meta = response.meta ??
+                    payload.meta ??
+                    payload.pagination ?? {}
 
-                if (!data.length && !total) {
-                    const demo = getDemoPage(
-                        searchQuery, activeFilter, currentPage
-                    )
+                const entry = {
+                    data,
+                    meta,
+                    time: Date.now(),
+                }
 
+                cache.current.set(requestKey, entry)
+                setResult({ key: requestKey, ...entry })
+            } catch {
+                if (!controller.signal.aborted) {
                     setResult({
                         key: requestKey,
-                        ...demo,
-                        isDemo: true,
-                        message: 'لا توجد بيانات كافية، يتم عرض بيانات تجريبية.',
-                    })
-                } else {
-                    setResult({
-                        key: requestKey,
-                        data,
-                        meta: response.meta,
-                        isDemo: false,
+                        data: [],
+                        meta: null,
+                        error: 'تعذر تحميل القصص. تحققي من الاتصال وحاولي مجدداً.',
                     })
                 }
-            } catch {
-                if (controller.signal.aborted) return
-
-                setResult({
-                    key: requestKey,
-                    ...getDemoPage(searchQuery, activeFilter, currentPage),
-                    isDemo: true,
-                    message: 'تعذر الاتصال بالباك إند، يتم عرض بيانات تجريبية.',
-                })
             }
         }
 
-        const timer = setTimeout(loadStories, 300)
+        loadStories()
 
-        return () => {
-            clearTimeout(timer)
-            controller.abort()
-        }
+        return () => controller.abort()
     }, [
         getAccessToken,
         requestKey,
         currentPage,
-        searchQuery,
+        submittedSearch,
         activeFilter,
     ])
 
-    // تحميل تفاصيل القصة الحقيقية
+    // تفاصيل القصة
     useEffect(() => {
-        if (selectedStoryId === null || isDemo) return
+        if (selectedStoryId === null) return
 
         const controller = new AbortController()
 
@@ -159,25 +129,20 @@ export default function StoriesManagementSection() {
             try {
                 const token = await getAccessToken()
                 const data = await getAdminStory(
-                    token, selectedStoryId,
+                    token,
+                    selectedStoryId,
                     { signal: controller.signal }
                 )
 
                 if (!controller.signal.aborted) {
-                    setDetailResult({
-                        key: detailKey,
-                        data,
-                        error: '',
-                    })
+                    setDetailResult({ key: detailKey, data })
                 }
-            } catch (error) {
+            } catch {
                 if (!controller.signal.aborted) {
                     setDetailResult({
                         key: detailKey,
                         data: null,
-                        error: error.response?.status === 404
-                            ? 'القصة غير موجودة.'
-                            : 'تعذر تحميل تفاصيل القصة.',
+                        error: 'تعذر تحميل تفاصيل القصة.',
                     })
                 }
             }
@@ -185,12 +150,19 @@ export default function StoriesManagementSection() {
 
         loadDetails()
         return () => controller.abort()
-    }, [getAccessToken, selectedStoryId, detailKey, isDemo])
+    }, [getAccessToken, selectedStoryId, detailKey])
 
     function resetPage() {
         setCurrentPage(1)
         setSelectedStoryId(null)
         setUpdateError('')
+    }
+
+    function handleSearchSubmit() {
+        const value = searchQuery.trim()
+
+        setSubmittedSearch(value)
+        resetPage()
     }
 
     function handleSelectStory(id) {
@@ -202,7 +174,7 @@ export default function StoriesManagementSection() {
     }
 
     async function handleToggleQr(id, enabled) {
-        if (updatingRef.current || isDemo) return
+        if (updatingRef.current) return
 
         updatingRef.current = true
         setUpdating(true)
@@ -210,7 +182,10 @@ export default function StoriesManagementSection() {
 
         try {
             const token = await getAccessToken()
+
             await updateAdminStoryLink(token, id, enabled)
+
+            cache.current.clear()
             setRevision(value => value + 1)
         } catch {
             setUpdateError('تعذر تحديث حالة رابط القصة.')
@@ -234,16 +209,29 @@ export default function StoriesManagementSection() {
             <StoriesFilters
                 searchQuery={searchQuery}
                 activeFilter={activeFilter}
-                onSearchChange={value => {
-                    setSearchQuery(value)
-                    resetPage()
-                }}
+                onSearchChange={setSearchQuery}
+                onSubmitSearch={handleSearchSubmit}
                 onFilterChange={value => {
                     setActiveFilter(value)
                     resetPage()
                 }}
             />
 
+            {error && (
+                <div className="flex items-center justify-between gap-3 rounded-xl bg-red-500/10 p-4 text-sm text-red-500">
+                    <p role="alert">{error}</p>
+                    <button
+                        type="button"
+                        onClick={() => {
+                            cache.current.delete(requestKey)
+                            setRevision(value => value + 1)
+                        }}
+                        className="font-bold underline"
+                    >
+                        إعادة المحاولة
+                    </button>
+                </div>
+            )}
 
             <div className={`grid min-w-0 items-start gap-5 ${
                 selectedStoryId !== null
@@ -275,6 +263,7 @@ export default function StoriesManagementSection() {
                                 {totalPages > 1 && (
                                     <nav aria-label="صفحات القصص" className="flex items-center gap-2">
                                         <button
+                                            type="button"
                                             disabled={page <= 1}
                                             onClick={() => {
                                                 setCurrentPage(page - 1)
@@ -288,6 +277,7 @@ export default function StoriesManagementSection() {
                                         <span>{page} / {totalPages}</span>
 
                                         <button
+                                            type="button"
                                             disabled={page >= totalPages}
                                             onClick={() => {
                                                 setCurrentPage(page + 1)
@@ -310,7 +300,6 @@ export default function StoriesManagementSection() {
                         loading={detailLoading}
                         updating={updating}
                         error={updateError || detailError}
-                        isDemo={isDemo}
                         onToggleQr={handleToggleQr}
                     />
                 )}
