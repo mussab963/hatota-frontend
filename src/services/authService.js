@@ -72,3 +72,22 @@ export async function updateCurrentUser(accessToken, profileData) {
 
   return unwrapResponse(response);
 }
+export async function forgotPassword(email) {
+  const response = await api.post(
+    "/auth/forgot-password",
+    { email },
+    { timeout },
+  );
+
+  return unwrapResponse(response);
+}
+
+export async function resetPassword(token, newPassword) {
+  const response = await api.post(
+    "/auth/reset-password",
+    { token, newPassword },
+    { timeout },
+  );
+
+  return unwrapResponse(response);
+}

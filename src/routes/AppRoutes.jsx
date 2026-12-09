@@ -1,4 +1,3 @@
-
 import { lazy, Suspense } from 'react'
 import { Routes, Route } from 'react-router'
 
@@ -8,21 +7,22 @@ import ScrollReveal from '../components/ScrollReveal'
 
 import ProtectedRoute from './ProtectedRoute'
 import GuestRoute from './GuestRoute'
+import AdminRoute from './AdminRoute'
 
-// Lazy-loaded layouts
+// Layouts
 const AuthLayout = lazy(() =>
     import('../layouts/AuthLayout')
 )
 
+const DashboardLayout = lazy(() =>
+    import('../layouts/dashboard/DashboardLayout')
+)
+
+// Website pages
 const NotFoundPage = lazy(() =>
     import('../pages/website/not-found/NotFoundPage')
 )
 
-const DashboardLayout = lazy(() =>
-    import('../layouts/DashboardLayout')
-)
-
-// Lazy-loaded pages
 const StoryCreationPage = lazy(() =>
     import('../pages/website/story-creation/StoryCreationPage')
 )
@@ -51,8 +51,33 @@ const AuthPage = lazy(() =>
     import('../pages/auth/AuthPage')
 )
 
+// Dashboard pages
 const DashboardHomePage = lazy(() =>
-    import('../pages/dashboard/DashboardHomePage')
+    import('../pages/dashboard/overview/DashboardHomePage')
+)
+
+const DashboardStoriesPage = lazy(() =>
+    import('../pages/dashboard/stories/DashboardStoriesPage')
+)
+
+const DashboardUsersPage = lazy(() =>
+    import('../pages/dashboard/users/DashboardUsersPage')
+)
+
+const DashboardSubscriptionsPage = lazy(() =>
+    import('../pages/dashboard/subscriptions/DashboardSubscriptionsPage')
+)
+
+const DashboardSettingsPage = lazy(() =>
+    import('../pages/dashboard/settings/DashboardSettingsPage')
+)
+
+const DashboardLoginPage = lazy(() =>
+    import('../pages/dashboard/login/DashboardLoginPage')
+)
+
+const DashboardProfilePage = lazy(() =>
+    import('../pages/dashboard/profile/DashboardProfilePage')
 )
 
 // Loading state
@@ -68,13 +93,13 @@ function PageLoading() {
             />
 
             <p className="text-sm text-primary dark:text-secondary">
-                جاري تحميل الصفحة...
+                جارٍ تحميل الصفحة...
             </p>
         </div>
     )
 }
 
-// Wait for page content before initializing scroll animations
+// Website scroll animations
 function RouteContent({ children }) {
     return (
         <Suspense fallback={<PageLoading />}>
@@ -89,9 +114,10 @@ export default function AppRoutes() {
         <Suspense fallback={<PageLoading />}>
             <Routes>
 
+                {/* Website routes */}
                 <Route path="/" element={<WebsiteLayout />}>
 
-                    {/* Public routes */}
+                    {/* Public website routes */}
                     <Route
                         index
                         element={
@@ -101,7 +127,6 @@ export default function AppRoutes() {
                         }
                     />
 
-                    {/* Public routes */}
                     <Route
                         path="create-story"
                         element={
@@ -129,7 +154,7 @@ export default function AppRoutes() {
                         }
                     />
 
-                    {/* Protected routes */}
+                    {/* Protected website routes */}
                     <Route element={<ProtectedRoute />}>
 
                         <Route
@@ -160,6 +185,7 @@ export default function AppRoutes() {
                         />
 
                     </Route>
+
                     {/* Not found */}
                     <Route
                         path="*"
@@ -172,7 +198,7 @@ export default function AppRoutes() {
 
                 </Route>
 
-                {/* Guest-only routes */}
+                {/* Website authentication */}
                 <Route element={<GuestRoute />}>
                     <Route element={<AuthLayout />}>
 
@@ -197,19 +223,49 @@ export default function AppRoutes() {
                     </Route>
                 </Route>
 
-                {/* Dashboard routes */}
+                {/* Dashboard authentication */}
                 <Route
-                    path="/dashboard"
-                    element={<DashboardLayout />}
-                >
+                    path="/dashboard/login"
+                    element={<DashboardLoginPage />}
+                />
+
+                {/* Protected dashboard routes */}
+                <Route element={<AdminRoute />}>
                     <Route
-                        index
-                        element={
-                            <RouteContent>
-                                <DashboardHomePage />
-                            </RouteContent>
-                        }
-                    />
+                        path="/dashboard"
+                        element={<DashboardLayout />}
+                    >
+                        <Route
+                            index
+                            element={<DashboardHomePage />}
+                        />
+
+                        <Route
+                            path="stories"
+                            element={<DashboardStoriesPage />}
+                        />
+
+                        <Route
+                            path="users"
+                            element={<DashboardUsersPage />}
+                        />
+
+                        <Route
+                            path="subscriptions"
+                            element={<DashboardSubscriptionsPage />}
+                        />
+
+                        <Route
+                            path="settings"
+                            element={<DashboardSettingsPage />}
+                        />
+
+                        <Route
+                            path="profile"
+                            element={<DashboardProfilePage />}
+                        />
+
+                    </Route>
                 </Route>
 
             </Routes>
