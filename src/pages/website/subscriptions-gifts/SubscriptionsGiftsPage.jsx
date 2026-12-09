@@ -1,5 +1,5 @@
 import { useEffect, useState } from 'react'
-
+import { useNavigate, useLocation } from 'react-router'
 import { useAuth } from '../../../hooks/useAuth'
 import { getLibrarySummary } from '../../../services/profileService'
 import { getPlans } from '../../../services/catalogService'
@@ -11,24 +11,27 @@ import SchoolPlansSection from './sections/SchoolPlansSection'
 import SubscriptionActionsSection from './sections/SubscriptionActionsSection'
 
 export default function SubscriptionsGiftsPage() {
-    const { user, getAccessToken } = useAuth()
-
+    const { user, getAccessToken, isAuthenticated } = useAuth()
+    const navigate = useNavigate()
+    const location = useLocation()
     const [activeTab, setActiveTab] = useState('family')
 
     const [summary, setSummary] = useState(null)
     const [status, setStatus] = useState('loading')
     const [retryCount, setRetryCount] = useState(0)
-    const [selectedPlanId, setSelectedPlanId] = useState(null)
-
+    const [selectedPlanId, setSelectedPlanId] = useState(
+        () => new URLSearchParams(location.search).get('plan')
+    )
     const [plansState, setPlansState] = useState({
         status: 'loading',
         data: [],
     })
 
     const [plansRetry, setPlansRetry] = useState(0)
-
-    // Fetch current subscription and available credits
+    // Fetch current subscription for authenticated users only
     useEffect(() => {
+        if (!isAuthenticated) return
+
         const controller = new AbortController()
 
         async function loadSummary() {
@@ -55,7 +58,7 @@ export default function SubscriptionsGiftsPage() {
         loadSummary()
 
         return () => controller.abort()
-    }, [getAccessToken, retryCount])
+    }, [getAccessToken, retryCount, isAuthenticated])
 
     // Load available plans for all subscription categories
     useEffect(() => {
@@ -115,11 +118,26 @@ export default function SubscriptionsGiftsPage() {
     }
     // Resolve the selected plan from the available backend plans
     const selectedPlan = plansState.data.find(
-        plan => plan.id === selectedPlanId && plan.isActive
+        plan =>
+            String(plan.id) === String(selectedPlanId) &&
+            plan.isActive
     ) ?? null
 
-    // Select a plan and navigate to the checkout summary
+    // Require authentication before proceeding to checkout
     function handleSelectPlan(plan) {
+        if (!isAuthenticated) {
+            navigate('/login', {
+                state: {
+                    from: {
+                        pathname: '/subscriptions-gifts',
+                        search: `?plan=${encodeURIComponent(plan.id)}`,
+                    },
+                },
+            })
+
+            return
+        }
+
         setSelectedPlanId(plan.id)
 
         document.getElementById('checkout')?.scrollIntoView({
@@ -129,15 +147,15 @@ export default function SubscriptionsGiftsPage() {
             block: 'start',
         })
     }
-
     return (
         <div className="mx-auto w-full max-w-6xl space-y-10 px-4 py-6 font-body sm:px-6 lg:space-y-12 lg:py-8">
 
             {/* Hero section */}
             <SubscriptionsHeroSection
-                user={user}
-                summary={summary}
-                status={status}
+                user={isAuthenticated ? user : null}
+                summary={isAuthenticated ? summary : null}
+                status={isAuthenticated ? status : 'idle'}
+                isAuthenticated={isAuthenticated}
                 activeTab={activeTab}
                 onTabChange={handleTabChange}
                 onRetry={handleRetry}
@@ -171,9 +189,11 @@ export default function SubscriptionsGiftsPage() {
                     onSelectPlan={handleSelectPlan}
                 />
             </div>
-            <SubscriptionActionsSection
-                plan={selectedPlan}
-            />
+            {isAuthenticated && (
+                <SubscriptionActionsSection
+                    plan={selectedPlan}
+                />
+            )}
         </div>
     )
 }

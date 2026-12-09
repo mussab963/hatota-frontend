@@ -101,17 +101,36 @@ export default function AppRoutes() {
                         }
                     />
 
+                    {/* Public routes */}
+                    <Route
+                        path="create-story"
+                        element={
+                            <RouteContent>
+                                <StoryCreationPage />
+                            </RouteContent>
+                        }
+                    />
+
+                    <Route
+                        path="subscriptions-gifts"
+                        element={
+                            <RouteContent>
+                                <SubscriptionsGiftsPage />
+                            </RouteContent>
+                        }
+                    />
+
+                    <Route
+                        path="schools"
+                        element={
+                            <RouteContent>
+                                <SchoolsPage />
+                            </RouteContent>
+                        }
+                    />
+
                     {/* Protected routes */}
                     <Route element={<ProtectedRoute />}>
-
-                        <Route
-                            path="create-story"
-                            element={
-                                <RouteContent>
-                                    <StoryCreationPage />
-                                </RouteContent>
-                            }
-                        />
 
                         <Route
                             path="library"
@@ -139,25 +158,8 @@ export default function AppRoutes() {
                                 </RouteContent>
                             }
                         />
-                        <Route
-                            path="subscriptions-gifts"
-                            element={
-                                <RouteContent>
-                                    <SubscriptionsGiftsPage />
-                                </RouteContent>
-                            }
-                        />
-                        <Route
-                            path="schools"
-                            element={
-                                <RouteContent>
-                                    <SchoolsPage />
-                                </RouteContent>
-                            }
-                        />
 
                     </Route>
-
                     {/* Not found */}
                     <Route
                         path="*"

@@ -1,6 +1,7 @@
 import FormSection from '../../../../components/molecules/FormSection'
 import Button from '../../../../components/atoms/Button'
 import StorySummary from '../components/StorySummary'
+import { useNavigate } from 'react-router'
 
 export default function StoryReviewSection({
     summary,
@@ -10,7 +11,9 @@ export default function StoryReviewSection({
     previewError,
     onSubmit,
     submission,
+    isAuthenticated,
 }) {
+    const navigate = useNavigate()
 
     return (
         <div className="mx-auto w-full max-w-7xl px-6 pb-6">
@@ -26,9 +29,11 @@ export default function StoryReviewSection({
                     {/* Story summary */}
                     <StorySummary {...summary} />
                     <p className="rounded-xl bg-primary/5 p-4 font-body text-sm leading-7 text-primary dark:bg-white/5 dark:text-white">
-                        يتطلب إنشاء الحكاية توفر رصيد قصة في حسابك.
+                        {isAuthenticated
+                            ? 'يتطلب إنشاء الحكاية توفر رصيد قصة في حسابك.'
+                            : 'يمكنك تخصيص حكايتك بحرية واختيار الباقة المناسبة لعائلتك للبدء.'}
                     </p>
-                    
+
                     {/* Validation */}
                     {missingFields.length > 0 && (
                         <div
@@ -73,29 +78,39 @@ export default function StoryReviewSection({
                         </p>
                     )}
 
-                    <Button
-                        type="button"
-                        onClick={
-                            previewStatus === 'success'
-                                ? onSubmit
-                                : onConfirm
-                        }
-                        disabled={
-                            !summary.isComplete ||
-                            previewStatus === 'loading' ||
-                            submission?.status === 'loading' ||
-                            submission?.status === 'unknown'
-                        }
-                        className="w-full"
-                    >
-                        {submission?.status === 'loading'
-                            ? 'جاري إرسال طلب القصة...'
-                            : previewStatus === 'loading'
-                                ? 'جاري معاينة القصة...'
-                                : previewStatus === 'success'
-                                    ? 'تأكيد وإرسال القصة للإنتاج'
-                                    : 'معاينة القصة قبل الإنشاء'}
-                    </Button>
+                    {isAuthenticated ? (
+                        <Button
+                            type="button"
+                            onClick={
+                                previewStatus === 'success'
+                                    ? onSubmit
+                                    : onConfirm
+                            }
+                            disabled={
+                                !summary.isComplete ||
+                                previewStatus === 'loading' ||
+                                submission?.status === 'loading' ||
+                                submission?.status === 'unknown'
+                            }
+                            className="w-full"
+                        >
+                            {submission?.status === 'loading'
+                                ? 'جاري إرسال طلب القصة...'
+                                : previewStatus === 'loading'
+                                    ? 'جاري معاينة القصة...'
+                                    : previewStatus === 'success'
+                                        ? 'تأكيد وإرسال القصة للإنتاج'
+                                        : 'معاينة القصة قبل الإنشاء'}
+                        </Button>
+                    ) : (
+                        <Button
+                            type="button"
+                            onClick={() => navigate('/subscriptions-gifts')}
+                            className="w-full"
+                        >
+                            اختر باقتك وابدأ الحكاية
+                        </Button>
+                    )}
 
                 </div>
 

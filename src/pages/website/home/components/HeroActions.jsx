@@ -1,25 +1,22 @@
-import { useContext } from 'react'
-import { ThemeContext } from '../../../../context/ThemeContext'
 import Button from '../../../../components/atoms/Button'
 
 export default function HeroActions() {
-  const { theme } = useContext(ThemeContext)
-  const isDark = theme === 'dark'
-
   return (
     <div className="flex flex-wrap justify-center gap-3 lg:justify-start">
       <Button
         to="/create-story"
-        variant={isDark ? 'secondary' : 'primary'}
+        variant="primary"
         className="min-w-36"
       >
         اصنع قصة الآن
       </Button>
-
       <Button
-        variant={isDark ? 'lightOutline' : 'outline'}
+        variant="lightOutline"
         className="min-w-36"
-        disabled
+        onClick={() => {
+          document.getElementById('story-samples')
+            ?.scrollIntoView({ behavior: 'smooth' })
+        }}
       >
         استمع لنموذج
       </Button>

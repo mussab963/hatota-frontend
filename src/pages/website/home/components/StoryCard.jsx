@@ -1,11 +1,11 @@
 import { useRef, useState } from 'react'
 import { Play, Pause } from 'lucide-react'
 import Button from '../../../../components/atoms/Button'
-
 export default function StoryCard({
     title,
     description,
     videoSrc,
+    onVideoPlay,
 }) {
     const videoRef = useRef(null)
     const [isPlaying, setIsPlaying] = useState(false)
@@ -41,15 +41,17 @@ export default function StoryCard({
                     playsInline
                     preload="metadata"
                     aria-label={title}
-                    onPlay={() => setIsPlaying(true)}
+                    onPlay={(event) => {
+                        onVideoPlay?.(event.currentTarget)
+                        setIsPlaying(true)
+                    }}
                     onPause={() => setIsPlaying(false)}
                     onEnded={() => setIsPlaying(false)}
                     onError={() => {
                         setIsPlaying(false)
                         setPlaybackError(true)
                     }}
-                    className="aspect-[5/4] w-full object-contain"
-                />
+                    className="aspect-[5/4] w-full object-cover" />
             </div>
 
             <div className="flex items-center justify-between gap-3 p-4 font-body">

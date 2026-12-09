@@ -63,7 +63,7 @@ const fieldLabels = {
 }
 
 export default function StoryCreationPage() {
-    const { getAccessToken } = useAuth()
+    const { getAccessToken, isAuthenticated } = useAuth()
 
     const [childDetails, setChildDetails] = useState(initialChildDetails)
 
@@ -266,8 +266,9 @@ export default function StoryCreationPage() {
 
     // Validate required story details
     const missingFields = [
-        !childDetails.childId && 'اختيار الطفل',
-
+        isAuthenticated
+            ? !childDetails.childId && 'اختيار الطفل'
+            : !childDetails.childName.trim() && 'اسم الطفل',
         (!Number.isInteger(age) || age < 1) && 'عمر الطفل',
 
         !childDetails.gender && 'نوع بطل القصة',
@@ -396,7 +397,9 @@ export default function StoryCreationPage() {
         return payload
     }
 
-    const payload = isComplete ? buildStoryPayload() : null
+    const payload = isAuthenticated && isComplete
+        ? buildStoryPayload()
+        : null
     const payloadKey = payload ? JSON.stringify(payload) : ''
 
     // Invalidate previous preview results when request data changes
@@ -557,6 +560,7 @@ export default function StoryCreationPage() {
                 previewError={previewError}
                 onSubmit={handleSubmitStory}
                 submission={submission}
+                isAuthenticated={isAuthenticated}
             />
         </>
     )

@@ -9,9 +9,8 @@
   --color-gold: #fbc02d;
   --color-orange: #e67b49;
   --font-display: "DG Asome", sans-serif;
-  --font-body: "Bree Ara", sans-serif;
+  --font-body: "DG Asome", sans-serif;
 }
-
 @font-face {
   font-family: "DG Asome";
   src: url("./assets/fonts/DG 3asomy Regular.ttf") format("truetype");
@@ -20,9 +19,9 @@
 }
 
 @font-face {
-  font-family: "Bree Ara";
-  src: url("./assets/fonts/bree-ara-tn-trial-regular.otf") format("opentype");
-  font-weight: 400;
+  font-family: "DG Asome";
+  src: url("./assets/fonts/DG 3asomy Thin.ttf") format("truetype");
+  font-weight: 100;
   font-display: swap;
 }
 
