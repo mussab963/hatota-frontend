@@ -1,6 +1,8 @@
 import { useEffect, useState } from 'react'
 import PricingCard from '../components/PricingCard'
 import { getPlans } from '../../../../services/catalogService'
+import { useNavigate } from 'react-router'
+import { useAuth } from '../../../../hooks/useAuth'
 
 const featuredPlanCodes = [
     'single',
@@ -33,6 +35,8 @@ function getPlanFeatures(plan) {
 }
 
 export default function PricingSection() {
+    const navigate = useNavigate()
+    const { isAuthenticated } = useAuth()
     const [state, setState] = useState({
         status: 'loading',
         plans: [],
@@ -72,6 +76,24 @@ export default function PricingSection() {
         )
         .filter(Boolean)
 
+    // Require authentication before proceeding to checkout
+    function handleSelectPlan(plan) {
+        const destination = {
+            pathname: '/subscriptions-gifts',
+            search: `?plan=${encodeURIComponent(plan.id)}`,
+        }
+
+        if (!isAuthenticated) {
+            navigate('/login', {
+                state: { from: destination },
+            })
+
+            return
+        }
+
+        navigate(destination)
+    }
+
     function handleRetry() {
         setState({
             status: 'loading',
@@ -82,8 +104,8 @@ export default function PricingSection() {
     }
 
     return (
-        <section className="w-full bg-slate-50 py-12 transition-colors duration-300 dark:bg-[#191C30] lg:py-16">
-            <div className="mx-auto max-w-6xl px-6">
+        <section className="w-full bg-slate-50 py-12 transition-colors mx-auto max-w-7xl px-6 duration-300 dark:bg-[#191C30] lg:py-16">
+            <div className="w-full">
 
                 <div className="mb-10 space-y-3 text-center">
                     <h2 className="font-display text-2xl text-primary dark:text-white md:text-3xl">
@@ -150,7 +172,9 @@ export default function PricingSection() {
                                         description={plan.description}
                                         features={getPlanFeatures(plan)}
                                         highlighted={plan.code === 'monthly'}
+                                        onSelect={() => handleSelectPlan(plan)}
                                     />
+
                                 </div>
                             ))}
                         </div>

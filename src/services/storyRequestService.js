@@ -27,6 +27,10 @@ export function createStoryRequest(accessToken, payload) {
   return request("POST", "/requests", accessToken, payload);
 }
 
+export function submitStoryRequest(accessToken, id) {
+  return request("POST", `/requests/${id}/submit`, accessToken);
+}
+
 export function getStoryRequest(accessToken, id, options) {
   return request("GET", `/requests/${id}`, accessToken, undefined, options);
 }

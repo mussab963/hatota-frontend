@@ -107,7 +107,7 @@ export default function GiftCardPreview({
 
                 <Button
                     variant="outline"
-                    disabled
+                    aria-disabled="true"
                     className="text-xs dark:border-white/20 dark:text-white"
                 >
                     <Download size={15} />
@@ -116,7 +116,7 @@ export default function GiftCardPreview({
 
                 <Button
                     variant="outline"
-                    disabled
+                    aria-disabled="true"
                     className="text-xs dark:border-white/20 dark:text-white"
                 >
                     <Share2 size={15} />

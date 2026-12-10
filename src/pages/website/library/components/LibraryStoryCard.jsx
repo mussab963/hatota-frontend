@@ -10,19 +10,26 @@ export default function LibraryStoryCard({
     onShare,
     onResume,
 }) {
+
     const isDraft = story.status === "draft";
     const isCompleted = story.status === "completed";
+    const isInProduction = story.status === "in_production";
     const isList = viewMode === "list";
 
-    const statusLabel = isCompleted
-        ? "مكتملة"
-        : isDraft
-            ? "مسودة"
-            : "قيد الإنتاج";
+    const statusLabels = {
+        draft: "مسودة",
+        completed: "مكتملة",
+        in_production: "قيد الإنتاج",
+        failed: "فشل الإنتاج",
+        cancelled: "ملغاة",
+    };
+
+    const statusLabel =
+        statusLabels[story.status] ?? "غير محددة";
 
     // Display the current production phase returned by the API
     const hasPhase =
-        !isCompleted &&
+        (isDraft || isInProduction) &&
         Number.isInteger(story.currentStep) &&
         Number.isInteger(story.totalSteps) &&
         story.totalSteps > 0 &&
@@ -53,8 +60,8 @@ export default function LibraryStoryCard({
 
                     <span
                         className={`flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[10px] ${isCompleted
-                                ? "bg-green-50 text-green-700 dark:bg-green-500/10 dark:text-green-400"
-                                : "bg-orange/15 text-orange"
+                            ? "bg-green-50 text-green-700 dark:bg-green-500/10 dark:text-green-400"
+                            : "bg-orange/15 text-orange"
                             }`}
                     >
                         <span

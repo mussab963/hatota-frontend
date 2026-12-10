@@ -1,4 +1,5 @@
 import StoryCard from '../components/StoryCard'
+import { useRef } from 'react'
 
 // Local story samples until backend integration is completed
 const videoBase = `${import.meta.env.BASE_URL}videos/samples/`
@@ -31,6 +32,16 @@ const storySamples = [
 ]
 
 export default function StorySamplesSection() {
+    const activeVideoRef = useRef(null)
+
+    // Pause the previous video when another one starts
+    function handleVideoPlay(video) {
+        if (activeVideoRef.current && activeVideoRef.current !== video) {
+            activeVideoRef.current.pause()
+        }
+
+        activeVideoRef.current = video
+    }
     return (
         <section
             id="story-samples"
@@ -55,6 +66,7 @@ export default function StorySamplesSection() {
                             title={story.title}
                             description={story.description}
                             videoSrc={story.videoSrc}
+                            onVideoPlay={handleVideoPlay}
                         />
                     ))}
                 </div>
