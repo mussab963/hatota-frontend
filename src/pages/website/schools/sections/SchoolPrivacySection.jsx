@@ -33,8 +33,8 @@ export default function SchoolPrivacySection({
             <button
                 type="button"
                 onClick={onViewPrivacyPolicy}
-                disabled={!onViewPrivacyPolicy}
-                className="flex shrink-0 items-center justify-center gap-2 self-start rounded-full bg-[#EEEFF7] px-4 py-2.5 text-xs text-primary transition-colors duration-300 hover:bg-primary/15 disabled:cursor-not-allowed dark:bg-white/10 dark:text-secondary dark:hover:bg-white/20"
+                aria-disabled={!onViewPrivacyPolicy}
+                className="flex shrink-0 items-center justify-center gap-2 self-start rounded-full bg-[#EEEFF7] px-4 py-2.5 text-xs text-primary transition-colors duration-300 hover:bg-primary/15  dark:bg-white/10 dark:text-secondary dark:hover:bg-white/20"
             >
                 <ShieldCheck size={16} />
 

@@ -65,8 +65,8 @@ export default function SchoolValueCard({
                 <button
                     type="button"
                     onClick={() => onCreateStory?.(value.id)}
-                    disabled={!onCreateStory}
-                    className={`flex-1 rounded-xl px-3 py-2.5 text-xs transition-colors duration-300 disabled:cursor-not-allowed ${isFeatured
+                    aria-disabled={!onCreateStory}
+                    className={`flex-1 rounded-xl px-3 py-2.5 text-xs transition-colors duration-300  ${isFeatured
                         ? "bg-primary text-white hover:bg-primary/85 dark:bg-secondary dark:text-primary"
                         : "bg-[#EEEFF7] text-primary hover:bg-primary/15 dark:bg-white/10 dark:text-slate-200 dark:hover:bg-white/20"
                         }`}
@@ -79,8 +79,8 @@ export default function SchoolValueCard({
                 <button
                     type="button"
                     onClick={() => onViewStories?.(value.id)}
-                    disabled={!onViewStories}
-                    className="shrink-0 rounded-xl bg-slate-50 px-3 py-2.5 text-xs text-primary transition-colors duration-300 hover:bg-primary/10 disabled:cursor-not-allowed dark:bg-white/5 dark:text-slate-300"
+                    aria-disabled={!onViewStories}
+                    className="shrink-0 rounded-xl bg-slate-50 px-3 py-2.5 text-xs text-primary transition-colors duration-300 hover:bg-primary/10  dark:bg-white/5 dark:text-slate-300"
                 >
                     {isFeatured
                         ? "عرض القصص"

@@ -18,15 +18,15 @@ const footerGroups = [
         links: [
             { label: 'صانع القصص السحري', to: '/create-story' },
             { label: 'المكتبة الصوتية', to: '/library' },
-            { label: 'باقات العائلات والاشتراكات' },
-            { label: 'بطاقات الهدايا' },
+            { label: 'باقات العائلات والاشتراكات', to: '/subscriptions-gifts#family' },
+            { label: 'بطاقات الهدايا', to: '/subscriptions-gifts#gifts' },
         ],
     },
     {
         title: 'الشراكات والتعليم',
         links: [
-            { label: 'برامج المدارس' },
-            { label: 'حلول رياض الأطفال' },
+            { label: 'برامج المدارس', to: '/schools' },
+            { label: 'حلول رياض الأطفال', to: '/schools' },
             { label: 'دليل أولياء الأمور' },
             { label: 'الأثر التربوي' },
         ],
@@ -36,7 +36,7 @@ const footerGroups = [
         links: [
             { label: 'سياسة حماية الطفل' },
             { label: 'شروط الخدمة والخصوصية' },
-            { label: 'الأسئلة الشائعة' },
+            { label: 'الأسئلة الشائعة', to: '/#faq' },
             { label: 'تواصل معنا' },
         ],
     },

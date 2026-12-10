@@ -1,19 +1,42 @@
-const phaseLabels = {
-  1: "مسودة غير مرسلة",
-  2: "مراجعة نص القصة",
-  3: "تسجيل القصة صوتياً",
-  4: "مراجعة التسجيل الصوتي",
-  5: "بانتظار الغلاف الفني",
-  6: "اكتمل إنتاج القصة",
+const productionPhases = [
+  { status: "draft", label: "مسودة غير مرسلة" },
+  { status: "pending", label: "بانتظار بدء الإنتاج" },
+  { status: "generating_script", label: "توليد نص القصة" },
+  { status: "script_review", label: "مراجعة نص القصة" },
+  { status: "generating_media", label: "إنتاج وسائط القصة" },
+  { status: "media_review", label: "مراجعة وسائط القصة" },
+  { status: "published", label: "اكتمل إنتاج القصة" },
+];
+
+const statusMap = {
+  draft: "draft",
+  pending: "in_production",
+  generating_script: "in_production",
+  script_review: "in_production",
+  generating_media: "in_production",
+  media_review: "in_production",
+  published: "completed",
+  failed: "failed",
+  cancelled: "cancelled",
 };
 
 // Adapt backend library items to the existing story cards
 export function mapLibraryStory(item) {
-  const status = item.completed
-    ? "completed"
-    : String(item.status).toLowerCase() === "draft"
-      ? "draft"
-      : "in_production";
+  const requestStatus = String(item.status ?? "").toLowerCase();
+  const status = statusMap[requestStatus] ?? "unknown";
+
+  const phaseIndex = productionPhases.findIndex(
+    (phase) => phase.status === requestStatus,
+  );
+
+  const phase = productionPhases[phaseIndex];
+
+  const description =
+    requestStatus === "failed"
+      ? "تعذر إنتاج القصة"
+      : requestStatus === "cancelled"
+        ? "تم إلغاء القصة"
+        : (phase?.label ?? "حالة الإنتاج غير متاحة");
 
   const playable = item.playable === true && item.storyId != null;
 
@@ -33,14 +56,15 @@ export function mapLibraryStory(item) {
     coverUrl: item.coverUrl ?? null,
 
     status,
+    requestStatus,
     playable,
 
     badge: item.gifted ? "قصة هدية" : "حكاية مخصصة",
 
-    description: phaseLabels[item.phase] || "حالة الإنتاج غير متاحة",
+    description,
 
-    currentStep: item.phase,
-    totalSteps: item.phaseTotal,
+    currentStep: phaseIndex >= 0 ? phaseIndex + 1 : null,
+    totalSteps: productionPhases.length,
 
     createdAt: item.createdAt || "",
 

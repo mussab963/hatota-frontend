@@ -7,14 +7,12 @@ import {
     Download,
     Trash2,
 } from 'lucide-react'
-
 import { useAuth } from '../../../../hooks/useAuth'
 import DeleteAccountForm from '../components/DeleteAccountForm'
 import {
     exportAccountData,
     getPrivacyPolicy,
 } from '../../../../services/profileService'
-
 import PrivacySettingCard from '../components/PrivacySettingCard'
 
 const privacySettings = [
@@ -44,7 +42,6 @@ const privacySettings = [
 export default function ProfilePrivacySettingsSection() {
     const { getAccessToken } = useAuth()
     const [showDeleteForm, setShowDeleteForm] = useState(false)
-
     const [settings, setSettings] = useState({
         temporaryRecordings: true,
         familyAccess: true,
@@ -53,7 +50,6 @@ export default function ProfilePrivacySettingsSection() {
 
     const [isExporting, setIsExporting] = useState(false)
     const [exportError, setExportError] = useState('')
-
     const [policy, setPolicy] = useState(null)
     const [isLoadingPolicy, setIsLoadingPolicy] = useState(false)
     const [policyError, setPolicyError] = useState('')
@@ -73,10 +69,8 @@ export default function ProfilePrivacySettingsSection() {
             setPolicy(null)
             return
         }
-
         setIsLoadingPolicy(true)
         setPolicyError('')
-
         try {
             const data = await getPrivacyPolicy()
             setPolicy(data)
@@ -130,8 +124,10 @@ export default function ProfilePrivacySettingsSection() {
     }
 
     return (
-        <section className="space-y-5 font-body">
-
+        <section
+            id="privacy-settings"
+            className="scroll-mt-28 space-y-5 font-body"
+        >
             <div className="grid grid-cols-1 gap-5 md:grid-cols-3">
 
                 {privacySettings.map(setting => (

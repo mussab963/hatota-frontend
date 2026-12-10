@@ -149,7 +149,7 @@ export default function LibraryPage() {
                     navigate('/subscriptions-gifts')
                 }
                 onUpgradePlan={() =>
-                    navigate('/subscriptions-gifts')
+                    navigate('/subscriptions-gifts#family')
                 }
             />
 
@@ -170,8 +170,8 @@ export default function LibraryPage() {
             />
             <LibraryBenefitsSection
                 remainingStories={remainingStories}
-                onBuyGift={() => navigate('/subscriptions-gifts')}
-            />
+                onViewPrivacyPolicy={() => navigate('/profile#privacy-settings')}
+                onBuyGift={() => navigate('/subscriptions-gifts#gifts')} />
 
         </div>
     )

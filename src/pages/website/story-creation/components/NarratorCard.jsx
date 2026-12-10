@@ -56,13 +56,12 @@ export default function NarratorCard({
             <button
                 type="button"
                 aria-label={`الاستماع إلى عينة صوت ${title} - غير متاحة حالياً`}
-                disabled
+                aria-disabled="true"
                 className="
-                    flex size-10 shrink-0 items-center justify-center
-                    rounded-full bg-primary text-white
-                    disabled:cursor-not-allowed disabled:opacity-60
-                    dark:bg-secondary dark:text-primary
-                "
+        flex size-10 shrink-0 items-center justify-center
+        rounded-full bg-primary text-white
+        dark:bg-secondary dark:text-primary
+    "
             >
                 <Play size={18} aria-hidden="true" />
             </button>

@@ -41,7 +41,7 @@ export default function StoryPageActions({
                 <Button
                     variant="secondary"
                     onClick={onShare}
-                    disabled={!onShare}
+                    aria-disabled={!onShare}
                 >
                     مشاركة الرابط العائلي
                     <Share2 size={16} />
@@ -49,7 +49,7 @@ export default function StoryPageActions({
 
                 <Button
                     onClick={onDownload}
-                    disabled={!onDownload}
+                    aria-disabled={!onDownload}
                 >
                     تحميل بطاقة الـ QR
                     <Download size={16} />

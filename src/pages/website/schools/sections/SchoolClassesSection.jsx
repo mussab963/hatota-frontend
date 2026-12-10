@@ -35,8 +35,8 @@ export default function SchoolClassesSection({
                 <button
                     type="button"
                     onClick={onAddClass}
-                    disabled={!onAddClass}
-                    className="flex items-center justify-center gap-2 rounded-xl bg-primary px-4 py-2.5 text-xs text-white transition-colors duration-300 hover:bg-primary/85 disabled:cursor-not-allowed dark:bg-secondary dark:text-primary dark:hover:bg-gold"
+                    aria-disabled={!onAddClass}
+                    className="flex items-center justify-center gap-2 rounded-xl bg-primary px-4 py-2.5 text-xs text-white transition-colors duration-300 hover:bg-primary/85  dark:bg-secondary dark:text-primary dark:hover:bg-gold"
                 >
                     <CirclePlus size={18} />
 

@@ -188,7 +188,7 @@ export default function SchoolPlansSection({
 
                         <Button
                             type="button"
-                            disabled
+                            aria-disabled="true"
                             className="mt-auto w-full rounded-full!"
                         >
                             طلب اشتراك مدرسي متكامل

@@ -96,7 +96,7 @@ export default function LibraryStoriesSection({
             id: "in_production",
             label: "قيد الإنتاج",
             count: stories.filter(
-                (story) => story.status !== "completed"
+                (story) => ["draft", "in_production"].includes(story.status)
             ).length,
         },
     ];
@@ -113,7 +113,7 @@ export default function LibraryStoriesSection({
             }
 
             if (activeFilter === "in_production") {
-                return story.status !== "completed";
+                return ["draft", "in_production"].includes(story.status);
             }
             return story.status === activeFilter;
         })

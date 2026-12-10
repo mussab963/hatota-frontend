@@ -28,6 +28,25 @@ export default function SubscriptionsGiftsPage() {
     })
 
     const [plansRetry, setPlansRetry] = useState(0)
+
+    // Scroll to the requested subscription section
+    useEffect(() => {
+        const tab = location.hash.slice(1)
+
+        if (!['family', 'gifts', 'schools'].includes(tab)) return
+
+        const frame = requestAnimationFrame(() => {
+            setActiveTab(tab)
+
+            document.getElementById(tab)?.scrollIntoView({
+                behavior: 'instant',
+                block: 'start',
+            })
+        })
+
+        return () => cancelAnimationFrame(frame)
+    }, [location.hash, location.key])
+
     // Fetch current subscription for authenticated users only
     useEffect(() => {
         if (!isAuthenticated) return
@@ -122,6 +141,28 @@ export default function SubscriptionsGiftsPage() {
             String(plan.id) === String(selectedPlanId) &&
             plan.isActive
     ) ?? null
+
+    // Scroll to the selected plan after authentication
+    useEffect(() => {
+        const requestedPlanId = new URLSearchParams(
+            location.search
+        ).get('plan')
+
+        if (
+            !isAuthenticated ||
+            !selectedPlan ||
+            requestedPlanId !== String(selectedPlan.id)
+        ) return
+
+        const frame = requestAnimationFrame(() => {
+            document.getElementById('checkout')?.scrollIntoView({
+                behavior: 'instant',
+                block: 'start',
+            })
+        })
+
+        return () => cancelAnimationFrame(frame)
+    }, [isAuthenticated, selectedPlan, location.search])
 
     // Require authentication before proceeding to checkout
     function handleSelectPlan(plan) {

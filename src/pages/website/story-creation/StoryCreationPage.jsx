@@ -1,4 +1,4 @@
-import { useEffect, useState } from 'react'
+import { useEffect, useState, useRef } from 'react'
 import { useAuth } from '../../../hooks/useAuth'
 import StoryCreationHeader from './sections/StoryCreationHeader'
 import ChildDetailsSection from './sections/ChildDetailsSection'
@@ -17,6 +17,8 @@ import {
 import {
     previewStoryRequest,
     createStoryRequest,
+    submitStoryRequest,
+    getStoryRequest,
 } from '../../../services/storyRequestService'
 import StoryGenerationSection from './sections/StoryGenerationSection'
 import { mapStoryCategories } from './data/storyThemeOptions'
@@ -79,6 +81,8 @@ export default function StoryCreationPage() {
 
     const [themeRetry, setThemeRetry] = useState(0)
     const [createdRequest, setCreatedRequest] = useState(null)
+    const [savedDraft, setSavedDraft] = useState(null)
+    const submissionLock = useRef(false)
 
     const [submission, setSubmission] = useState({
         status: 'idle',
@@ -375,8 +379,6 @@ export default function StoryCreationPage() {
             valueIds: selectedValues.map(Number),
             artStyleId: Number(coverDetails.artStyle),
             coverColor: coverDetails.color,
-
-            submit: false,
         }
 
         const personalization = {
@@ -448,53 +450,169 @@ export default function StoryCreationPage() {
         }
     }
 
-    // Submit the validated story request to production
+    // Save the draft and submit it to production
     async function handleSubmitStory() {
         if (
             !payload ||
             previewStatus !== 'success' ||
-            submission.status === 'loading' ||
+            submissionLock.current ||
             submission.status === 'unknown' ||
             createdRequest
         ) return
+
+        if (savedDraft && savedDraft.key !== payloadKey) {
+            setSubmission({
+                status: 'error',
+                error: 'تم تغيير بيانات القصة بعد حفظ المسودة. استعد البيانات السابقة أو راجع مسودتك في المكتبة.',
+            })
+            return
+        }
+
+        submissionLock.current = true
 
         setSubmission({
             status: 'loading',
             error: '',
         })
 
-        try {
-            const accessToken = await getAccessToken()
+        let draft = savedDraft
+        let operation = 'auth'
 
-            const data = await createStoryRequest(accessToken, {
-                ...payload,
-                submit: true,
+        const submittedStatuses = [
+            'pending',
+            'generating_script',
+            'script_review',
+            'generating_media',
+            'media_review',
+            'published',
+            'failed',
+        ]
+
+        function finishSubmission(data, id) {
+            setCreatedRequest({
+                ...(data?.request ?? data),
+                id,
             })
-
-            setCreatedRequest(data ?? {})
 
             setSubmission({
                 status: 'success',
                 error: '',
             })
+        }
+
+        try {
+            const accessToken = await getAccessToken()
+
+            // Create a draft only once
+            if (!draft) {
+                operation = 'create'
+
+                const data = await createStoryRequest(
+                    accessToken,
+                    payload
+                )
+
+                const item = data?.request ?? data
+                const id = item?.id ?? item?.requestId ?? data?.requestId
+
+                if (id == null) {
+                    throw new Error('Missing request ID')
+                }
+
+                draft = {
+                    id,
+                    key: payloadKey,
+                }
+
+                setSavedDraft(draft)
+            }
+
+            // Verify the draft before submitting
+            operation = 'check'
+
+            const data = await getStoryRequest(
+                accessToken,
+                draft.id
+            )
+
+            const current = data?.request ?? data
+
+            if (submittedStatuses.includes(current?.status)) {
+                finishSubmission(current, draft.id)
+                return
+            }
+
+            if (current?.status !== 'draft') {
+                setSubmission({
+                    status: 'unknown',
+                    error: 'لا يمكن إرسال الطلب بحالته الحالية. تحقق منه في المكتبة.',
+                })
+                return
+            }
+
+            // Submit the existing draft
+            operation = 'submit'
+
+            const result = await submitStoryRequest(
+                accessToken,
+                draft.id
+            )
+
+            if ((result?.request ?? result)?.status === 'draft') {
+                throw new Error('Request is still a draft')
+            }
+
+            finishSubmission(result, draft.id)
+
         } catch (error) {
             const status = error.response?.status
             const message = error.response?.data?.message
 
-            const rejected = [400, 401, 402, 403, 422].includes(status)
+            const rejected = [
+                400, 401, 402, 403, 422, 429,
+            ].includes(status)
+
+            // Check the request if submission was interrupted
+            if (operation === 'submit' && !rejected && draft) {
+                try {
+                    const accessToken = await getAccessToken()
+
+                    const data = await getStoryRequest(
+                        accessToken,
+                        draft.id
+                    )
+
+                    const current = data?.request ?? data
+
+                    if (submittedStatuses.includes(current?.status)) {
+                        finishSubmission(current, draft.id)
+                        return
+                    }
+                } catch {
+                    // Keep the submission result unknown
+                }
+            }
+
+            const canRetry =
+                rejected ||
+                operation === 'auth' ||
+                operation === 'check'
 
             setSubmission({
-                status: rejected ? 'error' : 'unknown',
+                status: canRetry ? 'error' : 'unknown',
 
-                error: rejected
+                error: canRetry
                     ? Array.isArray(message)
                         ? message.join('، ')
-                        : message || 'تعذر إرسال الطلب.'
-                    : 'تعذر التأكد من نتيجة الإرسال. تحقق من طلباتك قبل إعادة المحاولة.',
+                        : typeof message === 'string'
+                            ? message
+                            : 'تعذر إتمام الطلب. يرجى المحاولة مجدداً.'
+                    : 'تعذر التأكد من نتيجة الطلب. تحقق من مكتبتك قبل إعادة المحاولة.',
             })
+        } finally {
+            submissionLock.current = false
         }
     }
-
     if (createdRequest) {
         return (
             <StoryGenerationSection
