@@ -1,16 +1,12 @@
-import { useEffect, useState } from 'react'
-
+import { useEffect, useState, useRef } from 'react'
 import { useAuth } from '../../../hooks/useAuth'
-
 import StoryCreationHeader from './sections/StoryCreationHeader'
 import ChildDetailsSection from './sections/ChildDetailsSection'
 import StoryThemeSection from './sections/StoryThemeSection'
 import StoryAudioSection from './sections/StoryAudioSection'
 import StoryCoverSection from './sections/StoryCoverSection'
 import StoryReviewSection from './sections/StoryReviewSection'
-
 import StoryTemplateFields from './components/StoryTemplateFields'
-
 import {
     getCategories,
     getTemplates,
@@ -18,29 +14,25 @@ import {
     getMusic,
     getArtStyles,
 } from '../../../services/catalogService'
-
 import {
     previewStoryRequest,
     createStoryRequest,
+    submitStoryRequest,
+    getStoryRequest,
 } from '../../../services/storyRequestService'
-
 import StoryGenerationSection from './sections/StoryGenerationSection'
 import { mapStoryCategories } from './data/storyThemeOptions'
-
 import {
     mapNarrators,
     mapMusicOptions,
     durations,
 } from './data/storyAudioOptions'
-
 import {
     mapArtStyles,
     colors,
     hairOptions,
     accessoryOptions,
 } from './data/storyCoverOptions'
-
-import { plans } from './data/storyPlanOptions'
 
 const initialChildDetails = {
     childId: null,
@@ -73,7 +65,7 @@ const fieldLabels = {
 }
 
 export default function StoryCreationPage() {
-    const { getAccessToken } = useAuth()
+    const { getAccessToken, isAuthenticated } = useAuth()
 
     const [childDetails, setChildDetails] = useState(initialChildDetails)
 
@@ -89,6 +81,8 @@ export default function StoryCreationPage() {
 
     const [themeRetry, setThemeRetry] = useState(0)
     const [createdRequest, setCreatedRequest] = useState(null)
+    const [savedDraft, setSavedDraft] = useState(null)
+    const submissionLock = useRef(false)
 
     const [submission, setSubmission] = useState({
         status: 'idle',
@@ -98,7 +92,6 @@ export default function StoryCreationPage() {
     const [selectedNarrator, setSelectedNarrator] = useState('')
     const [selectedMusic, setSelectedMusic] = useState('none')
     const [selectedDuration, setSelectedDuration] = useState('')
-
     const [audioCatalog, setAudioCatalog] = useState({
         status: 'loading',
         narrators: [],
@@ -106,15 +99,12 @@ export default function StoryCreationPage() {
     })
 
     const [audioRetry, setAudioRetry] = useState(0)
-
     const [coverDetails, setCoverDetails] = useState(initialCoverDetails)
-
     const [coverCatalog, setCoverCatalog] = useState({
         status: 'loading',
         data: [],
     })
     const [coverRetry, setCoverRetry] = useState(0)
-    const [selectedPlan, setSelectedPlan] = useState('single')
     const [preview, setPreview] = useState({
         status: 'idle',
         error: '',
@@ -242,11 +232,6 @@ export default function StoryCreationPage() {
     const narrators = mapNarrators(audioCatalog.narrators)
     const musicOptions = mapMusicOptions(audioCatalog.music)
     const artStyles = mapArtStyles(coverCatalog.data)
-
-    const currentPlan = plans.find(
-        plan => plan.value === selectedPlan
-    )
-
     const age = Number(childDetails.childAge)
 
     // Filter templates by story world, language and child age
@@ -285,8 +270,9 @@ export default function StoryCreationPage() {
 
     // Validate required story details
     const missingFields = [
-        !childDetails.childId && 'اختيار الطفل',
-
+        isAuthenticated
+            ? !childDetails.childId && 'اختيار الطفل'
+            : !childDetails.childName.trim() && 'اسم الطفل',
         (!Number.isInteger(age) || age < 1) && 'عمر الطفل',
 
         !childDetails.gender && 'نوع بطل القصة',
@@ -320,8 +306,6 @@ export default function StoryCreationPage() {
                 style => style.value === coverDetails.artStyle
             )
         ) && 'نمط الرسم',
-
-        !currentPlan && 'الباقة',
     ].filter(Boolean)
 
     const isComplete = missingFields.length === 0
@@ -395,8 +379,6 @@ export default function StoryCreationPage() {
             valueIds: selectedValues.map(Number),
             artStyleId: Number(coverDetails.artStyle),
             coverColor: coverDetails.color,
-
-            submit: false,
         }
 
         const personalization = {
@@ -417,7 +399,9 @@ export default function StoryCreationPage() {
         return payload
     }
 
-    const payload = isComplete ? buildStoryPayload() : null
+    const payload = isAuthenticated && isComplete
+        ? buildStoryPayload()
+        : null
     const payloadKey = payload ? JSON.stringify(payload) : ''
 
     // Invalidate previous preview results when request data changes
@@ -466,53 +450,169 @@ export default function StoryCreationPage() {
         }
     }
 
-    // Submit the validated story request to production
+    // Save the draft and submit it to production
     async function handleSubmitStory() {
         if (
             !payload ||
             previewStatus !== 'success' ||
-            submission.status === 'loading' ||
+            submissionLock.current ||
             submission.status === 'unknown' ||
             createdRequest
         ) return
+
+        if (savedDraft && savedDraft.key !== payloadKey) {
+            setSubmission({
+                status: 'error',
+                error: 'تم تغيير بيانات القصة بعد حفظ المسودة. استعد البيانات السابقة أو راجع مسودتك في المكتبة.',
+            })
+            return
+        }
+
+        submissionLock.current = true
 
         setSubmission({
             status: 'loading',
             error: '',
         })
 
-        try {
-            const accessToken = await getAccessToken()
+        let draft = savedDraft
+        let operation = 'auth'
 
-            const data = await createStoryRequest(accessToken, {
-                ...payload,
-                submit: true,
+        const submittedStatuses = [
+            'pending',
+            'generating_script',
+            'script_review',
+            'generating_media',
+            'media_review',
+            'published',
+            'failed',
+        ]
+
+        function finishSubmission(data, id) {
+            setCreatedRequest({
+                ...(data?.request ?? data),
+                id,
             })
-
-            setCreatedRequest(data ?? {})
 
             setSubmission({
                 status: 'success',
                 error: '',
             })
+        }
+
+        try {
+            const accessToken = await getAccessToken()
+
+            // Create a draft only once
+            if (!draft) {
+                operation = 'create'
+
+                const data = await createStoryRequest(
+                    accessToken,
+                    payload
+                )
+
+                const item = data?.request ?? data
+                const id = item?.id ?? item?.requestId ?? data?.requestId
+
+                if (id == null) {
+                    throw new Error('Missing request ID')
+                }
+
+                draft = {
+                    id,
+                    key: payloadKey,
+                }
+
+                setSavedDraft(draft)
+            }
+
+            // Verify the draft before submitting
+            operation = 'check'
+
+            const data = await getStoryRequest(
+                accessToken,
+                draft.id
+            )
+
+            const current = data?.request ?? data
+
+            if (submittedStatuses.includes(current?.status)) {
+                finishSubmission(current, draft.id)
+                return
+            }
+
+            if (current?.status !== 'draft') {
+                setSubmission({
+                    status: 'unknown',
+                    error: 'لا يمكن إرسال الطلب بحالته الحالية. تحقق منه في المكتبة.',
+                })
+                return
+            }
+
+            // Submit the existing draft
+            operation = 'submit'
+
+            const result = await submitStoryRequest(
+                accessToken,
+                draft.id
+            )
+
+            if ((result?.request ?? result)?.status === 'draft') {
+                throw new Error('Request is still a draft')
+            }
+
+            finishSubmission(result, draft.id)
+
         } catch (error) {
             const status = error.response?.status
             const message = error.response?.data?.message
 
-            const rejected = [400, 401, 402, 403, 422].includes(status)
+            const rejected = [
+                400, 401, 402, 403, 422, 429,
+            ].includes(status)
+
+            // Check the request if submission was interrupted
+            if (operation === 'submit' && !rejected && draft) {
+                try {
+                    const accessToken = await getAccessToken()
+
+                    const data = await getStoryRequest(
+                        accessToken,
+                        draft.id
+                    )
+
+                    const current = data?.request ?? data
+
+                    if (submittedStatuses.includes(current?.status)) {
+                        finishSubmission(current, draft.id)
+                        return
+                    }
+                } catch {
+                    // Keep the submission result unknown
+                }
+            }
+
+            const canRetry =
+                rejected ||
+                operation === 'auth' ||
+                operation === 'check'
 
             setSubmission({
-                status: rejected ? 'error' : 'unknown',
+                status: canRetry ? 'error' : 'unknown',
 
-                error: rejected
+                error: canRetry
                     ? Array.isArray(message)
                         ? message.join('، ')
-                        : message || 'تعذر إرسال الطلب.'
-                    : 'تعذر التأكد من نتيجة الإرسال. تحقق من طلباتك قبل إعادة المحاولة.',
+                        : typeof message === 'string'
+                            ? message
+                            : 'تعذر إتمام الطلب. يرجى المحاولة مجدداً.'
+                    : 'تعذر التأكد من نتيجة الطلب. تحقق من مكتبتك قبل إعادة المحاولة.',
             })
+        } finally {
+            submissionLock.current = false
         }
     }
-
     if (createdRequest) {
         return (
             <StoryGenerationSection
@@ -572,14 +672,13 @@ export default function StoryCreationPage() {
 
             <StoryReviewSection
                 summary={summary}
-                selectedPlan={selectedPlan}
-                setSelectedPlan={setSelectedPlan}
                 missingFields={missingFields}
                 onConfirm={handleConfirmStory}
                 previewStatus={previewStatus}
                 previewError={previewError}
                 onSubmit={handleSubmitStory}
                 submission={submission}
+                isAuthenticated={isAuthenticated}
             />
         </>
     )

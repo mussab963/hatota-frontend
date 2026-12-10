@@ -117,6 +117,7 @@ export default function AppRoutes() {
                 {/* Website routes */}
                 <Route path="/" element={<WebsiteLayout />}>
 
+                    {/* Public website routes */}
                     <Route
                         index
                         element={
@@ -126,17 +127,35 @@ export default function AppRoutes() {
                         }
                     />
 
+                    <Route
+                        path="create-story"
+                        element={
+                            <RouteContent>
+                                <StoryCreationPage />
+                            </RouteContent>
+                        }
+                    />
+
+                    <Route
+                        path="subscriptions-gifts"
+                        element={
+                            <RouteContent>
+                                <SubscriptionsGiftsPage />
+                            </RouteContent>
+                        }
+                    />
+
+                    <Route
+                        path="schools"
+                        element={
+                            <RouteContent>
+                                <SchoolsPage />
+                            </RouteContent>
+                        }
+                    />
+
                     {/* Protected website routes */}
                     <Route element={<ProtectedRoute />}>
-
-                        <Route
-                            path="create-story"
-                            element={
-                                <RouteContent>
-                                    <StoryCreationPage />
-                                </RouteContent>
-                            }
-                        />
 
                         <Route
                             path="library"
@@ -165,26 +184,9 @@ export default function AppRoutes() {
                             }
                         />
 
-                        <Route
-                            path="subscriptions-gifts"
-                            element={
-                                <RouteContent>
-                                    <SubscriptionsGiftsPage />
-                                </RouteContent>
-                            }
-                        />
-
-                        <Route
-                            path="schools"
-                            element={
-                                <RouteContent>
-                                    <SchoolsPage />
-                                </RouteContent>
-                            }
-                        />
-
                     </Route>
 
+                    {/* Not found */}
                     <Route
                         path="*"
                         element={
@@ -227,21 +229,16 @@ export default function AppRoutes() {
                     element={<DashboardLoginPage />}
                 />
 
-                {/* Dashboard routes */}
-      {/* Dashboard routes - Admin Protected */}
-                {/* Dashboard authentication */}
-                <Route
-                    path="/dashboard/login"
-                    element={<DashboardLoginPage />}
-                />
-
-                {/* Dashboard routes - Admin Protected */}
+                {/* Protected dashboard routes */}
                 <Route element={<AdminRoute />}>
                     <Route
                         path="/dashboard"
                         element={<DashboardLayout />}
                     >
-                        <Route index element={<DashboardHomePage />} />
+                        <Route
+                            index
+                            element={<DashboardHomePage />}
+                        />
 
                         <Route
                             path="stories"
@@ -267,6 +264,7 @@ export default function AppRoutes() {
                             path="profile"
                             element={<DashboardProfilePage />}
                         />
+
                     </Route>
                 </Route>
 

@@ -1,22 +1,18 @@
 import { useEffect, useState } from 'react'
-
 import { useAuth } from '../../../hooks/useAuth'
-
 import {
     getChildren,
     getLibrarySummary,
 } from '../../../services/profileService'
-
 import Button from '../../../components/atoms/Button'
 import Select from '../../../components/atoms/Select'
-
 import AddChildForm from './components/AddChildForm'
 import EditAccountForm from './components/EditAccountForm'
-
 import ProfileOverviewSection from './sections/ProfileOverviewSection'
 import ProfilePrivacySection from './sections/ProfilePrivacySection'
 import ProfilePrivacySettingsSection from './sections/ProfilePrivacySettingsSection'
 import ProfileQRSection from './sections/ProfileQRSection'
+import { useLocation } from 'react-router'
 
 const roleLabels = {
     parent: 'حساب ولي أمر',
@@ -24,6 +20,22 @@ const roleLabels = {
 }
 
 export default function ProfilePage() {
+    const { hash, key } = useLocation()
+
+    // Scroll to the requested profile section
+    useEffect(() => {
+        if (hash !== '#privacy-settings') return
+
+        const frame = requestAnimationFrame(() => {
+            document.getElementById('privacy-settings')?.scrollIntoView({
+                behavior: 'instant',
+                block: 'start',
+            })
+        })
+
+        return () => cancelAnimationFrame(frame)
+    }, [hash, key])
+
     const { user, getAccessToken } = useAuth()
 
     // Manage profile form modes

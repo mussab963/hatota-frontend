@@ -18,8 +18,7 @@ export default function ChildDetailsSection({
   childDetails,
   setChildDetails,
 }) {
-  const { getAccessToken } = useAuth()
-
+  const { getAccessToken, isAuthenticated } = useAuth()
   const [catalog, setCatalog] = useState({
     status: 'loading',
     children: [],
@@ -34,14 +33,18 @@ export default function ChildDetailsSection({
 
     async function loadData() {
       try {
-        const accessToken = await getAccessToken()
-
+        const accessToken = isAuthenticated
+          ? await getAccessToken()
+          : null
         if (controller.signal.aborted) return
 
         const [children, interests] = await Promise.all([
-          getChildren(accessToken, {
-            signal: controller.signal,
-          }),
+          isAuthenticated
+            ? getChildren(accessToken, {
+              signal: controller.signal,
+            })
+            : Promise.resolve([]),
+
           getInterests({
             signal: controller.signal,
           }),
@@ -68,7 +71,7 @@ export default function ChildDetailsSection({
     loadData()
 
     return () => controller.abort()
-  }, [getAccessToken, retryCount])
+  }, [getAccessToken, retryCount, isAuthenticated])
 
   function handleRetry() {
     setCatalog(previous => ({
@@ -184,7 +187,8 @@ export default function ChildDetailsSection({
             </div>
           )}
 
-          {catalog.status === 'success' &&
+          {isAuthenticated &&
+            catalog.status === 'success' &&
             !catalog.children.length && (
               <p className="text-sm text-primary dark:text-white">
                 لم تتم إضافة أطفال بعد.{' '}
@@ -201,42 +205,62 @@ export default function ChildDetailsSection({
           {/* Child profile and age */}
           <div className="grid grid-cols-1 gap-4 md:grid-cols-2">
 
-            <div className="flex flex-col gap-2">
+            {isAuthenticated ? (
+              <div className="flex flex-col gap-2">
 
-              <label
-                htmlFor="story-child"
-                className="font-body text-sm font-medium text-primary dark:text-white"
-              >
-                اسم الطفل / البطل
-                <span className="ms-1 text-red-500">*</span>
-              </label>
+                <label
+                  htmlFor="story-child"
+                  className="font-body text-sm font-medium text-primary dark:text-white"
+                >
+                  اسم الطفل / البطل
+                  <span className="ms-1 text-red-500">*</span>
+                </label>
 
-              <Select
-                id="story-child"
-                name="childId"
-                options={childOptions}
-                value={String(childDetails.childId ?? '')}
-                onChange={handleChildSelect}
-                disabled={
-                  catalog.status !== 'success' ||
-                  !catalog.children.length
-                }
+                <Select
+                  id="story-child"
+                  name="childId"
+                  options={childOptions}
+                  value={String(childDetails.childId ?? '')}
+                  onChange={handleChildSelect}
+                  disabled={
+                    catalog.status !== 'success' ||
+                    !catalog.children.length
+                  }
+                  required
+                />
+
+              </div>
+            ) : (
+              <FormField
+                label="اسم الطفل / البطل"
+                name="childName"
+                placeholder="أدخل اسماً تجريبياً"
+                value={childDetails.childName}
+                onChange={handleChange}
                 required
               />
-
-            </div>
+            )}
 
             <FormField
               label="عمر الطفل"
               name="childAge"
               type="number"
               value={childDetails.childAge}
-              placeholder="حسب سنة الميلاد"
-              readOnly
+              placeholder={
+                isAuthenticated ? 'حسب سنة الميلاد' : 'أدخل العمر'
+              }
+              readOnly={isAuthenticated}
+              onChange={handleChange}
               required
             />
 
           </div>
+
+          {!isAuthenticated && (
+            <p className="text-sm text-primary/70 dark:text-white/70">
+              يمكنك تجربة تخصيص حكايتك بحرية قبل الاشتراك.
+            </p>
+          )}
 
           {/* Gender */}
           <fieldset className="space-y-2">

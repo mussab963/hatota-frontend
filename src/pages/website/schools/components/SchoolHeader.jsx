@@ -48,8 +48,8 @@ export default function SchoolHeader({
                 <button
                     type="button"
                     onClick={onManageClasses}
-                    disabled={!onManageClasses}
-                    className="rounded-2xl border border-slate-200 px-4 py-2.5 text-sm text-slate-600 transition-colors duration-300 hover:border-primary hover:text-primary disabled:cursor-not-allowed dark:border-white/15 dark:text-slate-300 dark:hover:border-secondary dark:hover:text-secondary"
+                    aria-disabled={!onManageClasses}
+                    className="rounded-2xl border border-slate-200 px-4 py-2.5 text-sm text-slate-600 transition-colors duration-300 hover:border-primary hover:text-primary  dark:border-white/15 dark:text-slate-300 dark:hover:border-secondary dark:hover:text-secondary"
                 >
                     إعدادات الصف وقائمة الطلاب
                 </button>
@@ -57,8 +57,8 @@ export default function SchoolHeader({
                 <button
                     type="button"
                     onClick={onCreateStory}
-                    disabled={!onCreateStory}
-                    className="rounded-2xl bg-secondary px-6 py-3 font-display text-sm text-primary transition-colors duration-300 hover:bg-gold disabled:cursor-not-allowed"
+                    aria-disabled={!onCreateStory}
+                    className="rounded-2xl bg-secondary px-6 py-3 font-display text-sm text-primary transition-colors duration-300 hover:bg-gold "
                 >
                     إنشاء قصة تعليمية للصف
                 </button>

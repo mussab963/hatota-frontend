@@ -4,6 +4,7 @@ import Button from '../../../components/atoms/Button'
 import FormField from '../../../components/molecules/FormField'
 import PasswordField from './PasswordField'
 import { useAuth } from '../../../hooks/useAuth'
+import { forgotPassword } from '../../../services/authService'
 
 function getLoginError(error) {
     const status = error.response?.status
@@ -36,11 +37,44 @@ export default function LoginForm() {
 
     const [message, setMessage] = useState('')
     const [isSubmitting, setIsSubmitting] = useState(false)
+    const [isResetting, setIsResetting] = useState(false)
+    const [resetMessage, setResetMessage] = useState('')
 
+    // Request password recovery
+    async function handleForgotPassword(event) {
+        if (isResetting || isSubmitting) return
+
+        const emailInput = event.currentTarget.form
+            ?.elements.namedItem('email')
+
+        if (!emailInput || !emailInput.reportValidity()) return
+
+        setMessage('')
+        setResetMessage('')
+        setIsResetting(true)
+
+        try {
+            await forgotPassword(emailInput.value.trim())
+
+            setResetMessage(
+                'تم استلام طلب الاستعادة. إذا كان البريد مرتبطاً بحساب مسجل، ستصلك تعليمات الاستعادة عند توفر خدمة البريد.'
+            )
+        } catch (error) {
+            setMessage(
+                error.response?.status === 429
+                    ? 'محاولات كثيرة، يرجى المحاولة لاحقاً.'
+                    : 'تعذر إرسال طلب الاستعادة، يرجى المحاولة مجدداً.'
+            )
+        } finally {
+            setIsResetting(false)
+        }
+    }
+
+    // Submit login credentials
     async function handleSubmit(event) {
         event.preventDefault()
 
-        if (isSubmitting) return
+        if (isSubmitting || isResetting) return
 
         const formData = new FormData(event.currentTarget)
 
@@ -53,6 +87,7 @@ export default function LoginForm() {
         )
 
         setMessage('')
+        setResetMessage('')
         setIsSubmitting(true)
 
         try {
@@ -67,8 +102,11 @@ export default function LoginForm() {
     return (
         <form
             onSubmit={handleSubmit}
-            onChange={() => setMessage('')}
-            aria-busy={isSubmitting}
+            onChange={() => {
+                setMessage('')
+                setResetMessage('')
+            }}
+            aria-busy={isSubmitting || isResetting}
             className="space-y-4"
         >
             <FormField
@@ -90,10 +128,13 @@ export default function LoginForm() {
                 action={
                     <button
                         type="button"
-                        disabled
-                        className="text-xs text-primary/60 disabled:cursor-not-allowed dark:text-white/60"
+                        onClick={handleForgotPassword}
+                        disabled={isResetting || isSubmitting}
+                        className="cursor-pointer text-xs text-primary/60 transition-colors hover:text-primary dark:text-white/60 dark:hover:text-secondary"
                     >
-                        نسيت كلمة المرور؟
+                        {isResetting
+                            ? 'جاري الإرسال...'
+                            : 'نسيت كلمة المرور؟'}
                     </button>
                 }
             />
@@ -103,7 +144,7 @@ export default function LoginForm() {
                     type="checkbox"
                     name="rememberMe"
                     disabled
-                    className="size-4 accent-primary disabled:cursor-not-allowed dark:accent-secondary"
+                    className="size-4 accent-primary dark:accent-secondary"
                 />
 
                 تذكر بياناتي في هذا المتصفح
@@ -112,7 +153,7 @@ export default function LoginForm() {
             <Button
                 type="submit"
                 variant="secondary"
-                disabled={isSubmitting}
+                disabled={isSubmitting || isResetting}
                 className="w-full rounded-full shadow-md"
             >
                 {isSubmitting ? (
@@ -134,6 +175,15 @@ export default function LoginForm() {
                     </>
                 )}
             </Button>
+
+            {resetMessage && (
+                <p
+                    role="status"
+                    className="rounded-xl bg-teal/10 p-3 text-center text-xs leading-relaxed text-teal"
+                >
+                    {resetMessage}
+                </p>
+            )}
 
             {message && (
                 <p

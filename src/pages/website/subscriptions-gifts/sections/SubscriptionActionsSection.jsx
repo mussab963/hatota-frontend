@@ -45,7 +45,7 @@ export default function SubscriptionActionsSection({
                     type="button"
                     variant="secondary"
                     onClick={onContactSchools}
-                    disabled={!onContactSchools}
+                    aria-disabled={!onContactSchools}
                     className="shrink-0 rounded-full!"
                 >
                     تواصل مع قسم المدارس عبر واتساب
@@ -96,8 +96,10 @@ export default function SubscriptionActionsSection({
                     <Button
                         type="button"
                         variant="secondary"
-                        disabled={!plan || !onCheckout}
-                        onClick={() => onCheckout?.(plan)}
+                        aria-disabled={!plan || !onCheckout}
+                        onClick={() => {
+                            if (plan) onCheckout?.(plan)
+                        }}
                         className="min-w-56 rounded-full! shadow-md motion-safe:transition-all motion-safe:duration-300 motion-safe:hover:-translate-y-0.5"
                     >
                         متابعة الدفع السريع والآمن

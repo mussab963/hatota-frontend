@@ -27,6 +27,7 @@ export default function SubscriptionsHeroSection({
     activeTab,
     onTabChange,
     onRetry,
+    isAuthenticated,
 }) {
     const remaining = summary?.credits?.remaining ?? 0
 
@@ -77,8 +78,8 @@ export default function SubscriptionsHeroSection({
                             aria-pressed={activeTab === id}
                             onClick={() => onTabChange(id)}
                             className={`flex cursor-pointer items-center justify-center gap-2 rounded-full px-5 py-3 text-xs transition-colors md:text-sm ${activeTab === id
-                                    ? 'bg-secondary text-primary'
-                                    : 'text-white hover:bg-white/10'
+                                ? 'bg-secondary text-primary'
+                                : 'text-white hover:bg-white/10'
                                 }`}
                         >
                             <Icon size={19} aria-hidden="true" />
@@ -91,82 +92,83 @@ export default function SubscriptionsHeroSection({
             </div>
 
             {/* Current account and subscription */}
-            <div className="mx-auto mt-10 flex max-w-4xl flex-col gap-5 rounded-2xl bg-white/10 p-5 sm:p-6 lg:flex-row lg:items-center lg:justify-between">
+            {isAuthenticated && (
+                <div className="mx-auto mt-10 flex max-w-4xl flex-col gap-5 rounded-2xl bg-white/10 p-5 sm:p-6 lg:flex-row lg:items-center lg:justify-between">
 
-                <div className="min-w-0 space-y-3">
+                    <div className="min-w-0 space-y-3">
 
-                    <div className="flex flex-wrap items-center gap-3">
+                        <div className="flex flex-wrap items-center gap-3">
 
-                        <h2 className="font-body text-base md:text-lg">
-                            حسابك الحالي: {user?.name || 'مستخدم حتوتة'}
-                        </h2>
+                            <h2 className="font-body text-base md:text-lg">
+                                حسابك الحالي: {user?.name || 'مستخدم حتوتة'}
+                            </h2>
+
+                            {status === 'success' && (
+                                <span className="rounded-md bg-orange px-3 py-1 text-xs text-primary">
+                                    {summary?.plan?.name ?? 'لا يوجد اشتراك'}
+                                </span>
+                            )}
+
+                        </div>
+
+                        {status === 'loading' && (
+                            <p role="status" className="text-xs text-white/80">
+                                جاري تحميل بيانات الباقة...
+                            </p>
+                        )}
+
+                        {status === 'error' && (
+                            <div role="alert" className="space-y-2 text-xs">
+
+                                <p>تعذر تحميل بيانات الباقة.</p>
+
+                                <button
+                                    type="button"
+                                    onClick={onRetry}
+                                    className="underline"
+                                >
+                                    إعادة المحاولة
+                                </button>
+
+                            </div>
+                        )}
 
                         {status === 'success' && (
-                            <span className="rounded-md bg-orange px-3 py-1 text-xs text-primary">
-                                {summary?.plan?.name ?? 'لا يوجد اشتراك'}
-                            </span>
+                            <p className="text-xs leading-7 text-white/80">
+                                رصيد الحكايات المتبقي: {remaining}.
+
+                                {renewalDate && (
+                                    <> تجديد الرصيد في {renewalDate}.</>
+                                )}
+
+                                {' '}يمكنك شراء قصص إضافية أو إهداء بطاقة.
+                            </p>
                         )}
 
                     </div>
 
-                    {status === 'loading' && (
-                        <p role="status" className="text-xs text-white/80">
-                            جاري تحميل بيانات الباقة...
-                        </p>
-                    )}
+                    {/* Account actions */}
+                    <div className="flex shrink-0 flex-wrap items-center gap-2">
 
-                    {status === 'error' && (
-                        <div role="alert" className="space-y-2 text-xs">
+                        <Button
+                            variant="lightOutline"
+                            onClick={() => onTabChange('family')}
+                            className="min-h-9! rounded-full! border-0! bg-white/20 px-4! py-2! text-xs!"
+                        >
+                            شراء قصص إضافية
+                        </Button>
 
-                            <p>تعذر تحميل بيانات الباقة.</p>
+                        <Button
+                            variant="secondary"
+                            onClick={() => onTabChange('gifts')}
+                            className="min-h-9! rounded-full! px-4! py-2! text-xs!"
+                        >
+                            إهداء بطاقة
+                        </Button>
 
-                            <button
-                                type="button"
-                                onClick={onRetry}
-                                className="underline"
-                            >
-                                إعادة المحاولة
-                            </button>
-
-                        </div>
-                    )}
-
-                    {status === 'success' && (
-                        <p className="text-xs leading-7 text-white/80">
-                            رصيد الحكايات المتبقي: {remaining}.
-
-                            {renewalDate && (
-                                <> تجديد الرصيد في {renewalDate}.</>
-                            )}
-
-                            {' '}يمكنك شراء قصص إضافية أو إهداء بطاقة.
-                        </p>
-                    )}
-
+                    </div>
                 </div>
-
-                {/* Account actions */}
-                <div className="flex shrink-0 flex-wrap items-center gap-2">
-
-                    <Button
-                        variant="lightOutline"
-                        onClick={() => onTabChange('family')}
-                        className="min-h-9! rounded-full! border-0! bg-white/20 px-4! py-2! text-xs!"
-                    >
-                        شراء قصص إضافية
-                    </Button>
-
-                    <Button
-                        variant="secondary"
-                        onClick={() => onTabChange('gifts')}
-                        className="min-h-9! rounded-full! px-4! py-2! text-xs!"
-                    >
-                        إهداء بطاقة
-                    </Button>
-
-                </div>
-
-            </div>
+            )}
 
         </section>
     )

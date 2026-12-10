@@ -10,16 +10,35 @@ export default function LibraryStoryCard({
     onShare,
     onResume,
 }) {
+
     const isDraft = story.status === "draft";
+    const isCompleted = story.status === "completed";
+    const isInProduction = story.status === "in_production";
     const isList = viewMode === "list";
 
-    const progress =
-        story.totalSteps > 0
-            ? Math.min(
-                100,
-                Math.max(0, (story.currentStep / story.totalSteps) * 100)
-            )
-            : 0;
+    const statusLabels = {
+        draft: "مسودة",
+        completed: "مكتملة",
+        in_production: "قيد الإنتاج",
+        failed: "فشل الإنتاج",
+        cancelled: "ملغاة",
+    };
+
+    const statusLabel =
+        statusLabels[story.status] ?? "غير محددة";
+
+    // Display the current production phase returned by the API
+    const hasPhase =
+        (isDraft || isInProduction) &&
+        Number.isInteger(story.currentStep) &&
+        Number.isInteger(story.totalSteps) &&
+        story.totalSteps > 0 &&
+        story.currentStep >= 1 &&
+        story.currentStep <= story.totalSteps;
+
+    const progress = hasPhase
+        ? (story.currentStep / story.totalSteps) * 100
+        : 0;
 
     return (
         <article
@@ -33,68 +52,69 @@ export default function LibraryStoryCard({
 
             {/* Story content */}
             <div className="flex min-w-0 flex-1 flex-col gap-3 p-4">
-                {/* Category and status */}
+
                 <div className="flex flex-wrap items-center justify-between gap-2">
                     <span className="text-[11px] text-slate-500 dark:text-slate-400">
                         {story.category}
                     </span>
 
                     <span
-                        className={`flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[10px] ${isDraft
-                                ? "bg-orange/15 text-orange"
-                                : "bg-green-50 text-green-700 dark:bg-green-500/10 dark:text-green-400"
+                        className={`flex items-center gap-1.5 rounded-full px-2.5 py-1 text-[10px] ${isCompleted
+                            ? "bg-green-50 text-green-700 dark:bg-green-500/10 dark:text-green-400"
+                            : "bg-orange/15 text-orange"
                             }`}
                     >
                         <span
-                            className={`size-1.5 rounded-full ${isDraft ? "bg-orange" : "bg-green-500"
+                            className={`size-1.5 rounded-full ${isCompleted ? "bg-green-500" : "bg-orange"
                                 }`}
                         />
 
-                        {isDraft ? "مسودة" : "مكتملة"}
+                        {statusLabel}
                     </span>
                 </div>
 
-                {/* Story title */}
                 <h3 className="font-display text-base leading-relaxed text-primary dark:text-secondary">
                     {story.title}
                 </h3>
 
-                {/* Story details */}
                 <div className="flex flex-wrap items-center gap-x-4 gap-y-2 text-xs text-slate-500 dark:text-slate-400">
+
                     <span className="flex items-center gap-1.5">
                         <Mic size={14} />
-
                         {story.narrator}
                     </span>
 
                     <span className="flex items-center gap-1.5">
                         <BookOpen size={14} />
-
                         {story.childName}
                     </span>
+
                 </div>
 
                 <p className="flex-1 text-xs leading-relaxed text-slate-500 dark:text-slate-400">
                     {story.description}
                 </p>
 
-                {/* Draft progress */}
-                {isDraft && (
+                {/* Production phase */}
+                {hasPhase && (
                     <div className="space-y-2 rounded-xl bg-[#EEEFF7] p-3 dark:bg-white/5">
+
                         <div className="flex items-center justify-between gap-2 text-xs text-primary dark:text-secondary">
-                            <span>تقدم إنشاء القصة</span>
+
+                            <span>مرحلة إنتاج القصة</span>
 
                             <span>
                                 {story.currentStep} من {story.totalSteps}
                             </span>
+
                         </div>
 
                         <div
                             role="progressbar"
-                            aria-label="تقدم إنشاء القصة"
+                            aria-label="مرحلة إنتاج القصة"
                             aria-valuemin={0}
-                            aria-valuemax={100}
-                            aria-valuenow={Math.round(progress)}
+                            aria-valuemax={story.totalSteps}
+                            aria-valuenow={story.currentStep}
                             className="h-2 overflow-hidden rounded-full bg-white dark:bg-white/10"
                         >
                             <div
@@ -102,6 +122,7 @@ export default function LibraryStoryCard({
                                 style={{ width: `${progress}%` }}
                             />
                         </div>
+
                     </div>
                 )}
 
@@ -114,6 +135,7 @@ export default function LibraryStoryCard({
                         onResume={onResume}
                     />
                 </div>
+
             </div>
         </article>
     );

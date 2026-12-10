@@ -19,11 +19,6 @@ async function getCatalogItems(path, { signal, params } = {}) {
 export function getPlans(options) {
   return getCatalogItems("/plans", options);
 }
-
-export function getSamples(options) {
-  return getCatalogItems("/samples", options);
-}
-
 // Story creation options
 export function getCategories(options) {
   return getCatalogItems("/categories", options);

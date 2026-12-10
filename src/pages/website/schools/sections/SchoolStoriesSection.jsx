@@ -24,7 +24,7 @@ export default function SchoolStoriesSection({
             );
 
     const secondaryButtonClass =
-        "rounded-xl border border-slate-200 px-3 py-2.5 text-xs text-primary transition-colors duration-300 hover:bg-primary/10 disabled:cursor-not-allowed dark:border-white/10 dark:text-slate-300 dark:hover:bg-white/10";
+        "rounded-xl border border-slate-200 px-3 py-2.5 text-xs text-primary transition-colors duration-300 hover:bg-primary/10  dark:border-white/10 dark:text-slate-300 dark:hover:bg-white/10";
 
     return (
         <section className="space-y-6 font-body">
@@ -50,7 +50,7 @@ export default function SchoolStoriesSection({
                     <button
                         type="button"
                         onClick={onPrint}
-                        disabled={!onPrint}
+                        aria-disabled={!onPrint}
                         className={secondaryButtonClass}
                     >
                         طباعة ملصقات الخزائن
@@ -59,7 +59,7 @@ export default function SchoolStoriesSection({
                     <button
                         type="button"
                         onClick={onCopyLibraryLink}
-                        disabled={!onCopyLibraryLink}
+                        aria-disabled={!onCopyLibraryLink}
                         className={secondaryButtonClass}
                     >
                         نسخ رابط مكتبة الصف
@@ -68,8 +68,8 @@ export default function SchoolStoriesSection({
                     <button
                         type="button"
                         onClick={onDownloadPDF}
-                        disabled={!onDownloadPDF}
-                        className="flex items-center justify-center gap-2 rounded-xl bg-primary px-4 py-2.5 text-xs text-white transition-colors duration-300 hover:bg-primary/85 disabled:cursor-not-allowed dark:bg-secondary dark:text-primary dark:hover:bg-gold"
+                        aria-disabled={!onDownloadPDF}
+                        className="flex items-center justify-center gap-2 rounded-xl bg-primary px-4 py-2.5 text-xs text-white transition-colors duration-300 hover:bg-primary/85  dark:bg-secondary dark:text-primary dark:hover:bg-gold"
                     >
                         تحميل PDF جماعي للطباعة (A4 / A5)
 

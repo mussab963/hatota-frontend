@@ -16,6 +16,24 @@ const generationStars = [
     { top: '85%', left: '88%', size: 16, delay: 0.8 },
 ]
 
+const statusLabels = {
+    draft: 'مسودة غير مرسلة',
+    pending: 'بانتظار بدء الإنتاج',
+    generating_script: 'جاري توليد نص القصة',
+    script_review: 'مراجعة نص القصة',
+    generating_media: 'جاري إنتاج وسائط القصة',
+    media_review: 'مراجعة وسائط القصة',
+    published: 'القصة جاهزة في المكتبة',
+    failed: 'تعذر إنتاج القصة',
+    cancelled: 'تم إلغاء الطلب',
+}
+
+const terminalStatuses = [
+    'published',
+    'failed',
+    'cancelled',
+]
+
 export default function StoryGenerationSection({ request }) {
     const { getAccessToken } = useAuth()
 
@@ -25,6 +43,7 @@ export default function StoryGenerationSection({ request }) {
 
     const [loading, setLoading] = useState(false)
     const [error, setError] = useState('')
+    const [refreshCount, setRefreshCount] = useState(0)
 
     const requestId =
         request?.request?.id ??
@@ -38,27 +57,68 @@ export default function StoryGenerationSection({ request }) {
         })
     }, [])
 
-    // Retrieve the current request status from the backend
-    async function handleRefresh() {
+    // Poll the current request status
+    useEffect(() => {
+        if (!requestId) return
+
+        const controller = new AbortController()
+        let timer
+
+        async function refreshStatus() {
+            let shouldPoll = true
+
+            try {
+                const accessToken = await getAccessToken()
+
+                if (controller.signal.aborted) return
+
+                const data = await getStoryRequest(
+                    accessToken,
+                    requestId,
+                    { signal: controller.signal }
+                )
+
+                if (controller.signal.aborted) return
+
+                const current = data?.request ?? data
+
+                setStoryRequest(current)
+                setError('')
+
+                shouldPoll = !terminalStatuses.includes(
+                    current?.status
+                )
+            } catch {
+                if (!controller.signal.aborted) {
+                    setError(
+                        'تعذر تحديث حالة الطلب. حاول مرة أخرى.'
+                    )
+                }
+            } finally {
+                if (!controller.signal.aborted) {
+                    setLoading(false)
+                }
+            }
+
+            if (!controller.signal.aborted && shouldPoll) {
+                timer = setTimeout(refreshStatus, 10000)
+            }
+        }
+        refreshStatus()
+
+        return () => {
+            controller.abort()
+            clearTimeout(timer)
+        }
+    }, [requestId, getAccessToken, refreshCount])
+
+    // Allow manual status refresh
+    function handleRefresh() {
         if (!requestId || loading) return
 
         setLoading(true)
         setError('')
-
-        try {
-            const accessToken = await getAccessToken()
-
-            const data = await getStoryRequest(
-                accessToken,
-                requestId
-            )
-
-            setStoryRequest(data?.request ?? data)
-        } catch {
-            setError('تعذر تحديث حالة الطلب. حاول مرة أخرى.')
-        } finally {
-            setLoading(false)
-        }
+        setRefreshCount(count => count + 1)
     }
 
     return (
@@ -112,9 +172,8 @@ export default function StoryGenerationSection({ request }) {
                             </span>
 
                             <span className="rounded-full bg-secondary/10 px-3 py-1 text-secondary">
-                                {typeof storyRequest?.status === 'string'
-                                    ? storyRequest.status
-                                    : 'بانتظار تحديث الحالة'}
+                                {statusLabels[storyRequest?.status]
+                                    ?? 'بانتظار تحديث الحالة'}
                             </span>
 
                         </div>

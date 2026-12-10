@@ -237,9 +237,9 @@ export default function GiftSection({
                         </div>
 
                         <Button
-                            type="submit"
+                            type="button"
                             variant="secondary"
-                            disabled
+                            aria-disabled="true"
                             className="rounded-full! shadow-md"
                         >
                             <Send size={17} />

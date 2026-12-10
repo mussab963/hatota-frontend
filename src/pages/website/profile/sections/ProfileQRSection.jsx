@@ -69,7 +69,7 @@ export default function ProfileQRSection({
                     <Button
                         variant="secondary"
                         onClick={onScan}
-                        disabled={!onScan}
+                        aria-disabled={!onScan}
                     >
                         <Camera size={18} />
                         مسح رمز QR الآن عبر الكاميرا
@@ -104,7 +104,7 @@ export default function ProfileQRSection({
 
                         <Button
                             type="submit"
-                            disabled={!storyCode.trim() || !onOpenStory}
+                            aria-disabled={!storyCode.trim() || !onOpenStory}
                             className="shrink-0"
                         >
                             فتح الحكاية فوراً
@@ -159,7 +159,7 @@ export default function ProfileQRSection({
                 <Button
                     variant="outline"
                     onClick={onContact}
-                    disabled={!onContact}
+                    aria-disabled={!onContact}
                     className="shrink-0 dark:border-white/20 dark:text-white"
                 >
                     تواصل مع المستشار التربوي

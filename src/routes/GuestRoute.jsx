@@ -13,8 +13,13 @@ export default function GuestRoute() {
     const pathname = from?.pathname
 
     const allowedPath =
-        ['/profile', '/library', '/create-story', '/schools']
-            .includes(pathname) ||
+        [
+            '/profile',
+            '/library',
+            '/create-story',
+            '/schools',
+            '/subscriptions-gifts',
+        ].includes(pathname) ||
         (
             typeof pathname === 'string' &&
             /^\/library\/[^/\\]+$/.test(pathname)

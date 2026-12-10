@@ -8,7 +8,7 @@ gsap.registerPlugin(ScrollTrigger, useGSAP)
 export default function ScrollReveal() {
     const { pathname } = useLocation()
 
-    useGSAP((context, contextSafe) => {
+    useGSAP((_, contextSafe) => {
         const reducedMotion = window.matchMedia(
             '(prefers-reduced-motion: reduce)'
         )

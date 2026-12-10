@@ -126,7 +126,7 @@ export default function EditAccountForm({ onCancel, onSaved }) {
                         name="email"
                         type="email"
                         defaultValue={user?.email ?? ''}
-                        disabled
+                        readOnly
                     />
 
                 </div>

@@ -1,20 +1,14 @@
 
-import { useContext } from 'react'
-import { ThemeContext } from '../../../../context/ThemeContext'
 import MagicStars from '../../../../components/atoms/MagicStars'
 import HeroContent from '../components/HeroContent'
 import heroDark from '../../../../assets/images/hero-dark.webp'
-import heroLight from '../../../../assets/images/hero-light.webp'
 
 export default function HeroSection() {
-    const { theme } = useContext(ThemeContext)
-    const heroImage = theme === 'dark' ? heroDark : heroLight
-
     return (
         <section className="relative isolate flex min-h-svh flex-col overflow-hidden pt-24">
 
             <img
-                src={heroImage}
+                src={heroDark}
                 alt=""
                 aria-hidden="true"
                 fetchPriority="high"

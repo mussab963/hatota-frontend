@@ -10,20 +10,11 @@ export default function LibraryBenefitsSection({
         <section className="grid grid-cols-1 gap-5 font-body lg:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
             {/* Gift promotion */}
             <div className="flex flex-col justify-between gap-6 rounded-3xl bg-linear-to-l from-primary to-[#10245F] p-5 text-white shadow-md sm:p-6 xl:flex-row xl:items-center">
-                <div className="space-y-4">
+                {remainingStories != null && (
                     <p className="text-xs text-secondary">
                         متبقي من رصيدك {remainingStories} قصص!
                     </p>
-
-                    <h2 className="font-display text-lg leading-relaxed">
-                        هل ترغب في إهداء ابن أختك أو صديق العائلة قصة مخصصة؟
-                    </h2>
-
-                    <p className="text-xs leading-loose text-white/80">
-                        شارك سحر الحكايات مع من تحب، واختر بطاقة إهداء
-                        لقصة صوتية مخصصة تبقى ذكرى جميلة للطفل.
-                    </p>
-                </div>
+                )}
 
                 <button
                     type="button"

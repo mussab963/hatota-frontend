@@ -28,7 +28,7 @@ export default function SchoolsPage() {
     );
 
     return (
-        <div className="mx-auto w-full max-w-7xl space-y-10 px-4 py-6 font-body sm:px-6 lg:space-y-12 lg:px-8 lg:py-8">
+        <div className="mx-auto w-full max-w-7xl space-y-10 px-6 py-6 font-body lg:space-y-12 lg:py-8">
             <SchoolOverviewSection
                 school={school}
                 classes={schoolClasses}

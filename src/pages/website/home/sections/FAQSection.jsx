@@ -37,8 +37,10 @@ export default function FAQSection() {
     }
 
     return (
-        <section className="w-full bg-slate-50 py-12 transition-colors duration-300 dark:bg-[#191C30] lg:py-16">
-            <div className="mx-auto max-w-3xl px-6">
+        <section
+            id="faq"
+            className="w-full scroll-mt-28 bg-slate-50 py-12 transition-colors duration-300 dark:bg-[#191C30] lg:py-16"
+        >            <div className="mx-auto max-w-7xl px-6">
 
                 <div className="mb-10 space-y-3 text-center">
                     <h2 className="font-display text-2xl text-primary dark:text-white md:text-3xl">

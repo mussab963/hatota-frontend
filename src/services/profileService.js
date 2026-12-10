@@ -26,10 +26,6 @@ export async function getChildren(accessToken, options) {
   return children;
 }
 
-export function getCreditBalance(accessToken, options) {
-  return getProfileData("/credits/balance", accessToken, options);
-}
-
 export function getLibrarySummary(accessToken, options) {
   return getProfileData("/library/summary", accessToken, options);
 }

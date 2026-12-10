@@ -18,15 +18,15 @@ const footerGroups = [
         links: [
             { label: 'صانع القصص السحري', to: '/create-story' },
             { label: 'المكتبة الصوتية', to: '/library' },
-            { label: 'باقات العائلات والاشتراكات' },
-            { label: 'بطاقات الهدايا' },
+            { label: 'باقات العائلات والاشتراكات', to: '/subscriptions-gifts#family' },
+            { label: 'بطاقات الهدايا', to: '/subscriptions-gifts#gifts' },
         ],
     },
     {
         title: 'الشراكات والتعليم',
         links: [
-            { label: 'برامج المدارس' },
-            { label: 'حلول رياض الأطفال' },
+            { label: 'برامج المدارس', to: '/schools' },
+            { label: 'حلول رياض الأطفال', to: '/schools' },
             { label: 'دليل أولياء الأمور' },
             { label: 'الأثر التربوي' },
         ],
@@ -36,7 +36,7 @@ const footerGroups = [
         links: [
             { label: 'سياسة حماية الطفل' },
             { label: 'شروط الخدمة والخصوصية' },
-            { label: 'الأسئلة الشائعة' },
+            { label: 'الأسئلة الشائعة', to: '/#faq' },
             { label: 'تواصل معنا' },
         ],
     },
@@ -154,16 +154,16 @@ function FooterColumn({ title, links }) {
 export default function Footer() {
     return (
         <footer
+
             dir="rtl"
-            className="relative isolate overflow-hidden rounded-t-3xl bg-primary font-body text-white lg:rounded-t-[3rem]"
+            className="relative isolate w-full overflow-hidden rounded-t-3xl bg-primary font-body text-white lg:rounded-t-[3rem]"
         >
             <MagicStars
                 stars={footerStars}
                 className="hidden lg:block"
             />
 
-            <div className="relative z-10 mx-auto max-w-7xl px-6 py-12 sm:px-10 lg:px-8 lg:py-16">
-
+            <div className="relative z-10 mx-auto w-full max-w-7xl px-6 py-12 lg:py-16">
                 <div className="grid grid-cols-1 gap-10 sm:grid-cols-2 lg:grid-cols-[2.2fr_1fr_1fr_1fr]">
 
                     <div>

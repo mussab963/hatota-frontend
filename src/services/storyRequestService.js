@@ -27,10 +27,10 @@ export function createStoryRequest(accessToken, payload) {
   return request("POST", "/requests", accessToken, payload);
 }
 
-export function getStoryRequest(accessToken, id, options) {
-  return request("GET", `/requests/${id}`, accessToken, undefined, options);
+export function submitStoryRequest(accessToken, id) {
+  return request("POST", `/requests/${id}/submit`, accessToken);
 }
 
-export function getCreditsBalance(accessToken, options) {
-  return request("GET", "/credits/balance", accessToken, undefined, options);
+export function getStoryRequest(accessToken, id, options) {
+  return request("GET", `/requests/${id}`, accessToken, undefined, options);
 }

@@ -81,9 +81,11 @@ export default function SchoolStoryCard({
             <div className="space-y-2">
                 <button
                     type="button"
-                    onClick={() => onPlay?.(story)}
-                    disabled={!story.audioUrl || !onPlay}
-                    className="flex w-full items-center justify-center gap-2 rounded-xl bg-primary px-3 py-2.5 text-xs text-white transition-colors duration-300 hover:bg-primary/85 disabled:cursor-not-allowed dark:bg-secondary dark:text-primary dark:hover:bg-gold"
+                    onClick={() => {
+                        if (story.audioUrl) onPlay?.(story)
+                    }}
+                    aria-disabled={!story.audioUrl || !onPlay}
+                    className="flex w-full items-center justify-center gap-2 rounded-xl bg-primary px-3 py-2.5 text-xs text-white transition-colors duration-300 hover:bg-primary/85  dark:bg-secondary dark:text-primary dark:hover:bg-gold"
                 >
                     <Play size={14} />
 
@@ -93,9 +95,11 @@ export default function SchoolStoryCard({
                 <div className="grid grid-cols-2 gap-2">
                     <button
                         type="button"
-                        onClick={() => onDownloadQR?.(story)}
-                        disabled={!story.qrUrl || !onDownloadQR}
-                        className="flex items-center justify-center gap-1 rounded-xl bg-[#EEEFF7] px-2 py-2 text-[11px] text-primary transition-colors duration-300 hover:bg-primary/15 disabled:cursor-not-allowed dark:bg-white/10 dark:text-slate-300 dark:hover:bg-white/20"
+                        onClick={() => {
+                            if (story.qrUrl) onDownloadQR?.(story)
+                        }}
+                        aria-disabled={!story.qrUrl || !onDownloadQR}
+                        className="flex items-center justify-center gap-1 rounded-xl bg-[#EEEFF7] px-2 py-2 text-[11px] text-primary transition-colors duration-300 hover:bg-primary/15  dark:bg-white/10 dark:text-slate-300 dark:hover:bg-white/20"
                     >
                         <Download size={13} />
 
@@ -104,9 +108,10 @@ export default function SchoolStoryCard({
 
                     <button
                         type="button"
-                        onClick={() => onShare?.(story)}
-                        disabled={!onShare}
-                        className="flex items-center justify-center gap-1 rounded-xl bg-[#EEEFF7] px-2 py-2 text-[11px] text-primary transition-colors duration-300 hover:bg-primary/15 disabled:cursor-not-allowed dark:bg-white/10 dark:text-slate-300 dark:hover:bg-white/20"
+                        onClick={() => {
+                            if (story.qrUrl) onShare?.(story)
+                        }}
+                        aria-disabled={!onShare} className="flex items-center justify-center gap-1 rounded-xl bg-[#EEEFF7] px-2 py-2 text-[11px] text-primary transition-colors duration-300 hover:bg-primary/15  dark:bg-white/10 dark:text-slate-300 dark:hover:bg-white/20"
                     >
                         <Send size={13} />
 
