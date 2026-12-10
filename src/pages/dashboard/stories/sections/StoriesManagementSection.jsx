@@ -12,7 +12,7 @@ import StoriesFilters from '../components/StoriesFilters'
 import StoriesTable from '../components/StoriesTable'
 import StoryPreview from '../components/StoryPreview'
 
-import { STORIES_PER_PAGE } from '../data/storiesData'
+import { STORIES_PER_PAGE, demoStories } from '../data/storiesData'
 
 const CACHE_TIME = 60 * 1000
 
@@ -25,6 +25,7 @@ export default function StoriesManagementSection() {
     const [currentPage, setCurrentPage] = useState(1)
     const [selectedStoryId, setSelectedStoryId] = useState(null)
 
+    const [demoStatuses, setDemoStatuses] = useState({})
     const [result, setResult] = useState(null)
     const [detailResult, setDetailResult] = useState(null)
     const [revision, setRevision] = useState(0)
@@ -42,16 +43,29 @@ export default function StoriesManagementSection() {
     ])
 
     const loading = result?.key !== requestKey
-    const stories = loading ? [] : result?.data ?? []
-    const meta = loading ? null : result?.meta
+    const isDemo = !loading && result?.isDemo === true
+    const query = submittedSearch.toLowerCase()
+    const filteredDemo = isDemo ? demoStories.filter(story =>
+        (activeFilter === 'all' || story.type === activeFilter) &&
+        `${story.title} ${story.childName} ${story.id}`.toLowerCase().includes(query)
+    ).map(story => ({ ...story, qrStatus: demoStatuses[story.id] ?? story.qrStatus })) : []
+    const demoPage = Math.min(currentPage, Math.max(1, Math.ceil(filteredDemo.length / STORIES_PER_PAGE)))
+    const stories = loading ? [] : isDemo
+        ? filteredDemo.slice((demoPage - 1) * STORIES_PER_PAGE, demoPage * STORIES_PER_PAGE)
+        : result?.data ?? []
+    const meta = loading ? null : isDemo ? {
+        page: demoPage, limit: STORIES_PER_PAGE, total: filteredDemo.length,
+        totalPages: Math.max(1, Math.ceil(filteredDemo.length / STORIES_PER_PAGE)),
+    } : result?.meta
     const error = loading ? '' : result?.error
 
     const detailKey = JSON.stringify([selectedStoryId, revision])
-    const detailLoading =
-        selectedStoryId !== null && detailResult?.key !== detailKey
-
-    const selectedStory = detailLoading ? null : detailResult?.data
-    const detailError = detailLoading ? '' : detailResult?.error
+    const demoSelection = demoStories.find(story => story.id === selectedStoryId)
+    const detailLoading = selectedStoryId !== null && !demoSelection && detailResult?.key !== detailKey
+    const selectedStory = demoSelection && isDemo
+        ? { ...demoSelection, qrStatus: demoStatuses[demoSelection.id] ?? demoSelection.qrStatus }
+        : detailLoading || demoSelection || selectedStoryId === null ? null : detailResult?.data
+    const detailError = detailLoading || demoSelection ? '' : detailResult?.error
 
     // جلب القصص مع استخدام الكاش
     useEffect(() => {
@@ -70,29 +84,30 @@ export default function StoriesManagementSection() {
             try {
                 const token = await getAccessToken()
 
-                const response = await getAdminStories(token, {
-                    page: currentPage,
-                    limit: STORIES_PER_PAGE,
+                if (controller.signal.aborted) return
+                const baseKey = JSON.stringify(['', 'all', 1, revision])
+                let base = cache.current.get(baseKey)
+                async function fetchPage(params) {
+                    const response = await getAdminStories(token, params, { signal: controller.signal })
+                    const payload = response.data
+                    const data = Array.isArray(payload) ? payload
+                        : payload?.stories ?? payload?.items ?? payload?.results
+                    if (!Array.isArray(data)) throw new Error('Invalid stories response')
+                    const meta = response.meta ?? payload?.meta ?? payload?.pagination ?? {}
+                    return { data, meta, time: Date.now() }
+                }
+                if (!base || Date.now() - base.time >= CACHE_TIME) {
+                    base = await fetchPage({ page: 1, limit: STORIES_PER_PAGE })
+                    if (controller.signal.aborted) return
+                    base.isDemo = base.data.length === 0 && Number(base.meta.total ?? 0) === 0
+                    cache.current.set(baseKey, base)
+                }
+                const entry = base.isDemo || requestKey === baseKey ? base : await fetchPage({
+                    page: currentPage, limit: STORIES_PER_PAGE,
                     search: submittedSearch || undefined,
                     type: activeFilter === 'all' ? undefined : activeFilter,
-                }, { signal: controller.signal })
-
+                })
                 if (controller.signal.aborted) return
-
-                const payload = response.data ?? []
-                const data = Array.isArray(payload)
-                    ? payload
-                    : payload.stories ?? payload.items ?? payload.results ?? []
-
-                const meta = response.meta ??
-                    payload.meta ??
-                    payload.pagination ?? {}
-
-                const entry = {
-                    data,
-                    meta,
-                    time: Date.now(),
-                }
 
                 cache.current.set(requestKey, entry)
                 setResult({ key: requestKey, ...entry })
@@ -111,17 +126,18 @@ export default function StoriesManagementSection() {
         loadStories()
 
         return () => controller.abort()
-    }, [
-        getAccessToken,
-        requestKey,
-        currentPage,
-        submittedSearch,
-        activeFilter,
-    ])
+   }, [
+    getAccessToken,
+    requestKey,
+    currentPage,
+    submittedSearch,
+    activeFilter,
+    revision,
+])
 
     // تفاصيل القصة
     useEffect(() => {
-        if (selectedStoryId === null) return
+        if (selectedStoryId === null || demoSelection) return
 
         const controller = new AbortController()
 
@@ -150,7 +166,7 @@ export default function StoriesManagementSection() {
 
         loadDetails()
         return () => controller.abort()
-    }, [getAccessToken, selectedStoryId, detailKey])
+    }, [getAccessToken, selectedStoryId, detailKey, demoSelection])
 
     function resetPage() {
         setCurrentPage(1)
@@ -158,9 +174,19 @@ export default function StoriesManagementSection() {
         setUpdateError('')
     }
 
+    function refreshStories() {
+        cache.current.clear()
+        resetPage()
+        setRevision(value => value + 1)
+    }
+
     function handleSearchSubmit() {
         const value = searchQuery.trim()
 
+        if (value === submittedSearch && currentPage === 1) {
+            const cached = cache.current.get(requestKey)
+            if (!cached || Date.now() - cached.time >= CACHE_TIME) refreshStories()
+        }
         setSubmittedSearch(value)
         resetPage()
     }
@@ -175,6 +201,11 @@ export default function StoriesManagementSection() {
 
     async function handleToggleQr(id, enabled) {
         if (updatingRef.current) return
+        if (demoStories.some(story => story.id === id)) {
+            if (isDemo) setDemoStatuses(previous => ({ ...previous, [id]: enabled ? 'active' : 'inactive' }))
+            return
+        }
+        if (isDemo || loading || error) return
 
         updatingRef.current = true
         setUpdating(true)
@@ -216,6 +247,13 @@ export default function StoriesManagementSection() {
                     resetPage()
                 }}
             />
+
+            {isDemo && (
+                <div className="flex items-center justify-between gap-3 text-xs opacity-70">
+                    <span>بيانات تجريبية للعرض</span>
+                    <button type="button" onClick={refreshStories} className="underline">إعادة الفحص</button>
+                </div>
+            )}
 
             {error && (
                 <div className="flex items-center justify-between gap-3 rounded-xl bg-red-500/10 p-4 text-sm text-red-500">
@@ -301,6 +339,7 @@ export default function StoriesManagementSection() {
                         updating={updating}
                         error={updateError || detailError}
                         onToggleQr={handleToggleQr}
+                        isDemo={isDemo}
                     />
                 )}
             </div>
