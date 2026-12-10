@@ -15,14 +15,12 @@ import {
     recentOrders,
 } from '../data/recentOrdersData'
 
-
 // Normalize search text
 function normalizeText(value) {
     return String(value ?? '')
         .trim()
         .toLowerCase()
 }
-
 
 // Filter demo orders
 function filterDemoOrders(searchQuery, activeFilter) {
@@ -49,11 +47,13 @@ function filterDemoOrders(searchQuery, activeFilter) {
     })
 }
 
+const reviewStatuses = ['recording', 'script_review', 'audio_review', 'media_review', 'generating_script', 'generating_media', 'التسجيل الصوتي', 'مراجعة السيناريو', 'مراجعة الصوت']
 
 // Prepare demo orders for the table
 function prepareDemoOrders(orders) {
     return orders.map(order => ({
         ...order,
+        status: reviewStatuses.includes(order.status) ? 'script_review' : order.status,
 
         customerDetails:
             order.customerDetails ??
@@ -64,7 +64,6 @@ function prepareDemoOrders(orders) {
         actions: order.actions ?? ['view'],
     }))
 }
-
 
 // Main Section
 export default function DashboardRecentOrdersSection() {
@@ -78,6 +77,7 @@ export default function DashboardRecentOrdersSection() {
 
     // Selected order
     const [selectedOrder, setSelectedOrder] = useState(null)
+    const [demoStatuses, setDemoStatuses] = useState({})
 
     // API result
     const [result, setResult] = useState(null)
@@ -93,7 +93,6 @@ export default function DashboardRecentOrdersSection() {
 
     const dialogRef = useRef(null)
 
-
     // Request key
     const requestKey = JSON.stringify([
         searchQuery,
@@ -103,20 +102,21 @@ export default function DashboardRecentOrdersSection() {
         retryCount,
     ])
 
-
     // Current state
     const loading = result?.key !== requestKey
 
-    const orders = loading
-        ? []
-        : result?.data ?? []
-
-    const meta = loading
-        ? null
-        : result?.meta
-
     const isDemo = !loading && result?.isDemo === true
+    const pageOrders = loading ? [] : result?.data ?? []
+    const orders = isDemo
+        ? pageOrders.map(order => ({
+            ...order,
+            status: demoStatuses[order.id] ?? order.status,
+        }))
+        : pageOrders
 
+    const meta = loading ? null : result?.meta
+    const canReviewDemoOrder = isDemo &&
+        selectedOrder?.status === 'script_review'
 
     // Load Orders
     useEffect(() => {
@@ -182,7 +182,6 @@ export default function DashboardRecentOrdersSection() {
                 return
             }
 
-
             // --------------------------------
             // API Mode
             // --------------------------------
@@ -192,7 +191,6 @@ export default function DashboardRecentOrdersSection() {
                 const token = await getAccessToken()
 
                 if (controller.signal.aborted) return
-
 
                 // Initial check:
                 // Determine whether the database contains orders.
@@ -213,7 +211,6 @@ export default function DashboardRecentOrdersSection() {
                             : activeFilter,
                     }
 
-
                 const response = await getAdminStoryRequests(
                     token,
                     params,
@@ -222,14 +219,11 @@ export default function DashboardRecentOrdersSection() {
                     }
                 )
 
-
                 if (controller.signal.aborted) return
-
 
                 const apiOrders = Array.isArray(response?.data)
                     ? response.data
                     : []
-
 
                 // First API check
                 if (sourceMode === null) {
@@ -246,7 +240,6 @@ export default function DashboardRecentOrdersSection() {
 
                     return
                 }
-
 
                 // Real API response
                 const total = Number(
@@ -303,7 +296,6 @@ export default function DashboardRecentOrdersSection() {
 
         }
 
-
         const timer = setTimeout(fetchOrders, 300)
 
         return () => {
@@ -321,7 +313,6 @@ export default function DashboardRecentOrdersSection() {
         requestKey,
     ])
 
-
     // --------------------------------
     // Search
     // --------------------------------
@@ -331,7 +322,6 @@ export default function DashboardRecentOrdersSection() {
         setCurrentPage(1)
         setSelectedOrder(null)
     }
-
 
     // --------------------------------
     // Filters
@@ -343,7 +333,6 @@ export default function DashboardRecentOrdersSection() {
         setSelectedOrder(null)
     }
 
-
     // --------------------------------
     // Pagination
     // --------------------------------
@@ -352,7 +341,6 @@ export default function DashboardRecentOrdersSection() {
         setCurrentPage(page)
         setSelectedOrder(null)
     }
-
 
     // --------------------------------
     // Order Details
@@ -363,11 +351,24 @@ export default function DashboardRecentOrdersSection() {
         dialogRef.current?.showModal()
     }
 
-
     function handleCloseOrder() {
         dialogRef.current?.close()
     }
 
+    // Local demo actions — no backend requests.
+    function handleDemoAction(action) {
+        if (!canReviewDemoOrder) return
+
+        const { id } = selectedOrder
+        const nextStatus = action === 'cancel'
+            ? 'cancelled'
+            : 'ready'
+
+        if (action === 'cancel' && !window.confirm('هل تريد إلغاء هذا الطلب التجريبي؟')) return
+
+        setDemoStatuses(previous => ({ ...previous, [id]: nextStatus }))
+        setSelectedOrder(previous => ({ ...previous, status: nextStatus }))
+    }
 
     // --------------------------------
     // Retry API
@@ -381,7 +382,6 @@ export default function DashboardRecentOrdersSection() {
 
         setRetryCount(previous => previous + 1)
     }
-
 
     // --------------------------------
     // Filter Counts
@@ -401,7 +401,6 @@ export default function DashboardRecentOrdersSection() {
         }
     )
 
-
     // API only provides the count for the active filter.
     // Other category counts require a dedicated backend endpoint.
 
@@ -414,11 +413,9 @@ export default function DashboardRecentOrdersSection() {
         ])
     )
 
-
     const filterCounts = isDemo
         ? demoFilterCounts
         : apiFilterCounts
-
 
     // --------------------------------
     // Render
@@ -461,7 +458,6 @@ export default function DashboardRecentOrdersSection() {
 
                 </div>
 
-
                 {/* Search and Filters */}
 
                 <RecentOrdersFilters
@@ -474,36 +470,14 @@ export default function DashboardRecentOrdersSection() {
 
             </div>
 
-
-            {/* Demo Data Notice */}
-
-            {!loading && isDemo && (
-
-                <div
-                    role="status"
-                    className="flex flex-wrap items-center
-                        justify-between gap-3 rounded-xl
-                        bg-orange/10 p-3 text-xs
-                        text-orange-700 dark:text-orange-300"
-                >
-
-                    <span>
-                        {connectionError ||
-                            'لا توجد طلبات حقيقية حالياً، يتم عرض بيانات تجريبية.'}
-                    </span>
-
-                    <button
-                        type="button"
-                        onClick={handleRetry}
-                        className="cursor-pointer font-bold underline"
-                    >
-                        إعادة فحص البيانات
+            {isDemo && (
+                <div className="flex flex-wrap items-center justify-between gap-2 text-xs opacity-70">
+                    <span role="status">{connectionError || 'وضع العرض التجريبي'}</span>
+                    <button type="button" onClick={handleRetry} className="cursor-pointer underline">
+                        إعادة الفحص
                     </button>
-
                 </div>
-
             )}
-
 
             {/* Loading */}
 
@@ -535,7 +509,6 @@ export default function DashboardRecentOrdersSection() {
                         onViewOrder={handleViewOrder}
                     />
 
-
                     {/* Pagination */}
 
                     <RecentOrdersPagination
@@ -549,7 +522,6 @@ export default function DashboardRecentOrdersSection() {
                 </>
 
             )}
-
 
             {/* Order Details Dialog */}
 
@@ -567,7 +539,6 @@ export default function DashboardRecentOrdersSection() {
                 {selectedOrder && (
 
                     <div className="flex flex-col gap-6">
-
 
                         {/* Dialog Header */}
 
@@ -598,7 +569,6 @@ export default function DashboardRecentOrdersSection() {
 
                         </div>
 
-
                         {/* Order Information */}
 
                         <dl
@@ -627,8 +597,11 @@ export default function DashboardRecentOrdersSection() {
                                 {
                                     label: 'الحالة',
                                     value:
-                                        orderStatuses[selectedOrder.status] ??
-                                        selectedOrder.status,
+                                        selectedOrder.status === 'cancelled'
+                                            ? 'ملغى'
+                                            : isDemo && selectedOrder.status === 'script_review'
+                                                ? 'مراجعة المحتوى'
+                                                : orderStatuses[selectedOrder.status] ?? selectedOrder.status,
                                 },
                                 {
                                     label: 'التوقيت',
@@ -657,6 +630,40 @@ export default function DashboardRecentOrdersSection() {
 
                         </dl>
 
+                        {canReviewDemoOrder && (
+                            <div className="rounded-xl bg-primary/5 p-4 dark:bg-white/5">
+                                <h4 className="mb-2 text-sm font-bold">نص القصة — نموذج تجريبي</h4>
+                                <p className="text-sm leading-loose">
+                                    في يوم جميل، بدأ بطل حكاية «{selectedOrder.product}» رحلة جديدة، وتعلّم خلالها أن التعاون والشجاعة يساعدانه على تجاوز الصعوبات ومساعدة أصدقائه.
+                                </p>
+                            </div>
+                        )}
+
+                        {isDemo && (
+                            <div className="flex flex-col gap-3 border-t border-primary/10 pt-4 dark:border-white/10">
+                                <p className="text-xs opacity-70" role="status">
+                                    إجراءات تجريبية فقط، لا تُحفظ في قاعدة البيانات.
+                                </p>
+                                {canReviewDemoOrder && (
+                                    <div className="flex flex-wrap gap-2">
+                                        <button
+                                            type="button"
+                                            onClick={() => handleDemoAction('approve')}
+                                            className="flex-1 cursor-pointer rounded-xl bg-emerald-600 px-4 py-3 text-sm font-bold text-white transition-colors hover:bg-emerald-700"
+                                        >
+                                            الموافقة على المحتوى
+                                        </button>
+                                        <button
+                                            type="button"
+                                            onClick={() => handleDemoAction('cancel')}
+                                            className="flex-1 cursor-pointer rounded-xl bg-red-500/10 px-4 py-3 text-sm font-bold text-red-700 transition-colors hover:bg-red-500/20 dark:text-red-400"
+                                        >
+                                            إلغاء الطلب
+                                        </button>
+                                    </div>
+                                )}
+                            </div>
+                        )}
                     </div>
 
                 )}
